@@ -1,4 +1,4 @@
-# CRMMS ESP Workbench
+# CRMMS ESP Visualization and Comparison Tool
 
 A serverless, client-side web application for visualizing, analyzing, and **comparing** CRMMS ESP (Colorado River Mid-term Modeling System – Ensemble Streamflow Prediction) forecast runs for Lake Powell, Lake Mead, and Upper/Lower Colorado River Basin reservoirs.
 
