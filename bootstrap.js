@@ -133,7 +133,7 @@ function unloadAllData() {
   updateFilesPopover();
 
   setStatus("", "");
-  showDropZone("All RDF data has been unloaded. Drop one or more .rdf files here or use the file picker to load data.");
+  showDropZone("All data has been unloaded. Drop one or more .rdf or .parquet files here or use the file picker to load data.");
 }
 
 function rebuildModel(options) {
@@ -174,12 +174,12 @@ function rebuildModel(options) {
   setupToolbar();
   updateFilesPopover();
 
-  // model-run badge in the title area (from the RDF's create_date metadata)
+  // model-run badge in the title area (from the RDF or Parquet create_date metadata)
   const badge = document.getElementById("runDateBadge");
   if (badge) {
     if (model.runDate) {
       badge.textContent = "Model run: " + model.runDate.label;
-      badge.style.display = "inline-block";
+      badge.style.display = "inline-flex";
     } else {
       badge.style.display = "none";
     }
@@ -249,6 +249,42 @@ function debugDump() {
 }
 
 async function boot() {
+  if (typeof initDashboardCatalog === "function") {
+    await initDashboardCatalog();
+  }
+
+  // Deep link to a comparison: ?compare=<baselineId>,<comparisonId>
+  if (new URLSearchParams(window.location.search).has("compare") && typeof openCompareFromUrl === "function") {
+    if (await openCompareFromUrl()) return;
+  }
+
+  // Check if a Parquet run was requested via URL query string (e.g. ?run=2026-07)
+  const urlParams = new URLSearchParams(window.location.search);
+  const requestedRun = urlParams.get("run");
+
+  if (!requestedRun) {
+    // Land on the Historical Runs dashboard first!
+    if (typeof showDashboardView === "function") {
+      renderPresetBar();
+      showDashboardView();
+      setStatus("Select a model run from the historical dashboard to view preset plots and tables.", "summary");
+      return;
+    }
+  }
+
+  const parquetFile = "data/runs/" + (requestedRun || "2026-07") + ".parquet";
+
+  try {
+    const runLabel_ = requestedRun || "2026-07";
+    setStatus("Loading model run " + runLabel_ + " from Parquet\u2026", "loading");
+    const parquetModel = await loadParquetModel(parquetFile, runLabel_ + ".parquet");
+    loadData([parquetModel], { replace: true, preserveView: false });
+    setStatus("Loaded run <b>" + runLabel_ + "</b> via Parquet (" + summarize(model) + ")", "summary");
+    return;
+  } catch (parquetErr) {
+    console.info("Parquet auto-load not available, trying RDF fallback:", parquetErr);
+  }
+
   const files = (RDF_FILES || []).filter(s => String(s).trim());
   if (!files.length) {
     showDropZone("No RDF files are configured in this page (edit the RDF_FILES list in the HTML source), so load them here.");
@@ -304,13 +340,15 @@ async function boot() {
 /* ---- drag & drop / picker ---- */
 
 function handleFiles(fileList) {
-  const files = [...fileList].filter(f => /\.rdf$/i.test(f.name));
+  const files = [...fileList].filter(f => /\.(rdf|parquet)$/i.test(f.name));
   if (!files.length) {
-    setStatus("No .rdf files were dropped — expected one or more files ending in .rdf.", "error");
+    setStatus("No data files were dropped — expected one or more files ending in .rdf or .parquet.", "error");
     return;
   }
   setStatus("Reading " + files.length + " dropped file" + (files.length > 1 ? "s" : "") + "\u2026", "loading");
-  Promise.all(files.map(f => f.text().then(text => parseRdf(text, f.name))))
+  Promise.all(files.map(f => /\.parquet$/i.test(f.name)
+      ? loadParquetModel(f, f.name)
+      : f.text().then(text => parseRdf(text, f.name))))
     .then(parsed => loadData(parsed, { replace: false, preserveView: loadedFiles.size > 0 }))
     .catch(err => setStatus("Failed to parse: " + (err && err.message ? err.message : err), "error"));
 }
@@ -336,8 +374,8 @@ function setupDropZone() {
   window.addEventListener("dragover", e => { e.preventDefault(); });
   window.addEventListener("drop", e => {
     if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-      const hasRdf = [...e.dataTransfer.files].some(f => /\.rdf$/i.test(f.name));
-      if (hasRdf) {
+      const hasData = [...e.dataTransfer.files].some(f => /\.(rdf|parquet)$/i.test(f.name));
+      if (hasData) {
         e.preventDefault();
         handleFiles(e.dataTransfer.files);
       }

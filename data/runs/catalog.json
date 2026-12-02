@@ -1,0 +1,386 @@
+[
+  {
+    "month": "2021-04",
+    "file": "data/runs/2021-04.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2021-05",
+    "file": "data/runs/2021-05.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2021-06",
+    "file": "data/runs/2021-06.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2021-07",
+    "file": "data/runs/2021-07.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2021-08",
+    "file": "data/runs/2021-08.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2021-09",
+    "file": "data/runs/2021-09.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2021-10",
+    "file": "data/runs/2021-10.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2021-11",
+    "file": "data/runs/2021-11.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2021-12",
+    "file": "data/runs/2021-12.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-01",
+    "file": "data/runs/2022-01.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-02",
+    "file": "data/runs/2022-02.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-03",
+    "file": "data/runs/2022-03.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-04",
+    "file": "data/runs/2022-04.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-05",
+    "file": "data/runs/2022-05.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-06",
+    "file": "data/runs/2022-06.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-07",
+    "file": "data/runs/2022-07.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-08",
+    "file": "data/runs/2022-08.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-09",
+    "file": "data/runs/2022-09.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-10",
+    "file": "data/runs/2022-10.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-11",
+    "file": "data/runs/2022-11.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2022-12",
+    "file": "data/runs/2022-12.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-01",
+    "file": "data/runs/2023-01.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-02",
+    "file": "data/runs/2023-02.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-03",
+    "file": "data/runs/2023-03.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-04",
+    "file": "data/runs/2023-04.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-05",
+    "file": "data/runs/2023-05.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-06",
+    "file": "data/runs/2023-06.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-07",
+    "file": "data/runs/2023-07.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-08",
+    "file": "data/runs/2023-08.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-09",
+    "file": "data/runs/2023-09.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-10",
+    "file": "data/runs/2023-10.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-11",
+    "file": "data/runs/2023-11.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2023-12",
+    "file": "data/runs/2023-12.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-01",
+    "file": "data/runs/2024-01.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-02",
+    "file": "data/runs/2024-02.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-03",
+    "file": "data/runs/2024-03.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-04",
+    "file": "data/runs/2024-04.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-05",
+    "file": "data/runs/2024-05.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-06",
+    "file": "data/runs/2024-06.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-07",
+    "file": "data/runs/2024-07.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-08",
+    "file": "data/runs/2024-08.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-09",
+    "file": "data/runs/2024-09.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-10",
+    "file": "data/runs/2024-10.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-11",
+    "file": "data/runs/2024-11.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2024-12",
+    "file": "data/runs/2024-12.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-01",
+    "file": "data/runs/2025-01.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-02",
+    "file": "data/runs/2025-02.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-03",
+    "file": "data/runs/2025-03.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-04",
+    "file": "data/runs/2025-04.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-05",
+    "file": "data/runs/2025-05.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-06",
+    "file": "data/runs/2025-06.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-07",
+    "file": "data/runs/2025-07.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-08",
+    "file": "data/runs/2025-08.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-09",
+    "file": "data/runs/2025-09.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-10",
+    "file": "data/runs/2025-10.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-11",
+    "file": "data/runs/2025-11.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2025-12",
+    "file": "data/runs/2025-12.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2026-01",
+    "file": "data/runs/2026-01.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2026-02",
+    "file": "data/runs/2026-02.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2026-03",
+    "file": "data/runs/2026-03.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2026-04",
+    "file": "data/runs/2026-04.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2026-05",
+    "file": "data/runs/2026-05.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2026-06",
+    "file": "data/runs/2026-06.parquet",
+    "available": true,
+    "traces": 32
+  },
+  {
+    "month": "2026-07",
+    "file": "data/runs/2026-07.parquet",
+    "available": true,
+    "traces": 32
+  }
+]

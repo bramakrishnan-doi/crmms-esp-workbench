@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CRMMS ESP Preset Plots</title>
+<link rel="stylesheet" href="mockup.css">
 <style>
   :root {
     --ink: #122331;
@@ -66,15 +67,22 @@
   }
   .run-badge {
     display: none;
-    font-size: 16px;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
     font-weight: 700;
     color: #fff;
     background: var(--accent);
+    border: 1.5px solid var(--accent);
     border-radius: 8px;
-    padding: 7px 18px;
+    height: 38px;
+    padding: 0 18px;
     letter-spacing: 0.01em;
     box-shadow: 0 1px 3px rgba(0,0,0,0.12);
     white-space: nowrap;
+    box-sizing: border-box;
+    line-height: 1;
+    margin: 0;
   }
   .docs-link {
     display: inline-block;
@@ -617,6 +625,8 @@
         <!-- <a id="docsLink" class="docs-link" href="#" target="_blank" rel="noopener">User guide</a> -->
       </div>
       <div class="header-right">
+        <button type="button" id="compareBtn" class="top-hist-btn" onclick="compareWithPrevious()" style="display:none;" title="Compare this run with the previous run">&#8646; Compare</button>
+        <button type="button" id="topHistBtn" class="top-hist-btn" onclick="showDashboardView()" style="display:none;">&larr; Historical Runs</button>
         <div id="runDateBadge" class="run-badge"></div>
       </div>
     </div>
@@ -626,12 +636,56 @@
 <div class="wrap">
   <div id="statusPanel"></div>
 
+  <!-- Historical Runs Dashboard section (from mockup) -->
+  <section id="dashboardSection" class="hist-card" style="display:none; margin-top: 14px;">
+    <h2>Historical Runs</h2>
+    <div class="hist-sub">Each tile is one monthly model run. Hover for details; click to load that month into the viewer.</div>
+
+    <div class="hist-controls">
+      <input type="search" id="histSearch" placeholder="Search runs&hellip;" aria-label="Search model runs">
+      <label>Year
+        <select id="histYearFilter">
+          <option value="all">All years</option>
+        </select>
+      </label>
+      <label>View
+        <select id="histViewMode">
+          <option value="grid">Grid</option>
+          <option value="timeline">Timeline</option>
+        </select>
+      </label>
+      <button type="button" id="histCompareToggle" class="cmp-btn">&#8646; Compare runs</button>
+    </div>
+
+    <div id="histCompareBar" class="hist-compare-bar" style="display:none;">
+      <span id="histCompareMsg"></span>
+      <button type="button" id="histCompareGo" class="cmp-btn primary" disabled>Compare</button>
+      <button type="button" id="histCompareClear" class="cmp-btn">Clear</button>
+    </div>
+
+    <div id="histBody"></div>
+  </section>
+
+  <!-- Compare two ESP runs (compare.js) -->
+  <section id="compareSection" class="hist-card" style="display:none; margin-top: 14px;">
+    <h2>Compare Runs</h2>
+    <div class="hist-sub">Ensemble min&ndash;max, P10&ndash;P90 and median for two runs, plus the change between them. The older run is the baseline by default.</div>
+    <div class="compare-controls">
+      <label>Baseline <select id="cmpBaseSel"></select></label>
+      <button type="button" id="cmpSwapBtn" class="cmp-btn" title="Swap baseline and comparison">&#8646; Swap</button>
+      <label>Comparison <select id="cmpRunSel"></select></label>
+      <button type="button" id="cmpOlderBtn" class="cmp-btn" title="Make the older run the baseline">Older run = baseline</button>
+    </div>
+    <div id="compareSummary"></div>
+    <div id="compareBody"></div>
+  </section>
+
   <div id="dropZone">
-    <h2>Drop .rdf files here</h2>
-    <p id="dropZoneNote">RDF files could not be loaded automatically (opened from disk, or the configured files were not found).</p>
+    <h2>Drop .rdf or .parquet files here</h2>
+    <p id="dropZoneNote">Data files could not be loaded automatically (opened from disk, or the configured files were not found).</p>
     <p>All dropped files are merged into one run, matching the CRMMS ESP Compare app.</p>
     <span class="browse">Browse for files&hellip;</span>
-    <input type="file" id="fileInput" accept=".rdf" multiple>
+    <input type="file" id="fileInput" accept=".rdf,.parquet" multiple>
   </div>
 
   <nav id="presetBar"></nav>
@@ -1182,6 +1236,8 @@ if (DOCS_URL) {
   document.getElementById("docsLink").style.display = "none";
 }
 </script>
+<script src="parquet-reader.js"></script>
+<script src="dashboard.js"></script>
 <script src="parser.js"></script>
 <script src="plots.js"></script>
 <script src="tables.js"></script>
@@ -1189,6 +1245,7 @@ if (DOCS_URL) {
 <script src="toolbar.js"></script>
 <script src="data-tables.js"></script>
 <script src="report.js"></script>
+<script src="compare.js"></script>
 <script src="bootstrap.js"></script>
 </body>
 </html>

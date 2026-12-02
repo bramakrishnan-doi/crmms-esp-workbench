@@ -469,6 +469,65 @@ function baseLayout(item, opts) {
 
 const PLOTLY_CONFIG = { responsive: true, displaylogo: false, scrollZoom: true, displayModeBar: true, modeBarButtonsToRemove: ["lasso2d", "select2d"] };
 
+/* ---- month-end tick placement ---------------------------------------------
+ * RiverWare monthly values are stamped at the END of the period (2025-02-28 is
+ * the February value), but Plotly's automatic date ticks sit on the 1st of each
+ * month, so the point for Feb-25 appeared next to a tick labelled "Mar-25".
+ * Every date-axis chart that uses the "%b-%y" tick format (single-run plots and
+ * the Compare view) is therefore given explicit ticks ON the month-end data
+ * dates, each labelled with its own month. Hooked into Plotly.newPlot/react so
+ * one place covers every chart. Non-monthly or non-month-end data is left alone. */
+const MONTH_END_TICK_MAX = 12;
+const MONTH_END_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function monthEndTicks(traces, range, maxTicks) {
+  const set = new Set();
+  for (const tr of traces || []) {
+    const xs = tr && tr.x;
+    if (!xs || typeof xs === "string" || typeof xs.length !== "number") continue;
+    for (const v of xs) if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) set.add(v);
+  }
+  let dates = [...set].sort();
+  if (range && range.length === 2) {                   // honour a fixed x-range (first N months / custom)
+    const lo = String(range[0]).slice(0, 10), hi = String(range[1]).slice(0, 10);
+    dates = dates.filter(d => d >= lo && d <= hi);
+  }
+  if (dates.length < 2) return null;
+  if (dates.length > new Set(dates.map(d => d.slice(0, 7))).size * 1.2) return null;   // not monthly data
+  const isMonthEnd = d => {
+    const y = +d.slice(0, 4), m = +d.slice(5, 7), day = +d.slice(8, 10);
+    return day === new Date(Date.UTC(y, m, 0)).getUTCDate();
+  };
+  if (dates.filter(isMonthEnd).length < dates.length * 0.8) return null;               // not month-end stamped
+  const step = Math.max(1, Math.ceil(dates.length / (maxTicks || MONTH_END_TICK_MAX)));
+  const vals = dates.filter((_, i) => i % step === 0);
+  return { vals: vals, text: vals.map(d => MONTH_END_ABBR[+d.slice(5, 7) - 1] + "-" + d.slice(2, 4)) };
+}
+
+function applyMonthEndTicks(data, layout) {
+  const xa = layout && layout.xaxis;
+  if (!xa || xa.type !== "date" || xa.tickformat !== "%b-%y" || xa.tickmode === "array") return;
+  const t = monthEndTicks(data, xa.range, MONTH_END_TICK_MAX);
+  if (!t) return;
+  xa.tickmode = "array";
+  xa.tickvals = t.vals;
+  xa.ticktext = t.text;
+  xa.hoverformat = "%b-%y";
+}
+
+(function installMonthEndTicks() {
+  if (typeof Plotly === "undefined" || Plotly.__monthEndTicks) return;
+  ["newPlot", "react"].forEach(name => {
+    const orig = Plotly[name];
+    if (typeof orig !== "function") return;
+    Plotly[name] = function (gd, data, layout) {
+      try { applyMonthEndTicks(data, layout); } catch (err) { /* never block a chart over tick styling */ }
+      return orig.apply(this, arguments);
+    };
+  });
+  Plotly.__monthEndTicks = true;
+})();
+
 /* ---- line ---- */
 function buildLineTraces(item, slotData, unit) {
   const traces = [];
@@ -533,6 +592,15 @@ function buildLineTraces(item, slotData, unit) {
 }
 
 /* ---- scatter ---- */
+/* Resolve the display label for a trace (ensemble year like "1991", or
+ * deterministic Max/Min/Most) for use in hover tooltips. */
+function traceYearLabel(traceNumber) {
+  if (typeof model !== "undefined" && model && model.labels && model.labels.has(traceNumber)) {
+    return model.labels.get(traceNumber);
+  }
+  return traceLabel(traceNumber);
+}
+
 function buildScatterTraces(item, xSlotData, ySlotData) {
   const xSeries = seriesFor(xSlotData, item, item.scatter_x_transform);
   const ySeries = seriesFor(ySlotData, item, item.scatter_y_transform);
@@ -553,8 +621,8 @@ function buildScatterTraces(item, xSlotData, ySlotData) {
         : st === "dim"
           ? { size: 8, color: rgba(DIM_COLOR, 0.78), opacity: 0.55 }
           : { size: 8, color: rgba(RUN_COLOR, 0.78), opacity: 0.78 },
-      customdata: [["Current", xp[0].label, xs.traceNumber, yp[0].label]],
-      hovertemplate: "Trace %{customdata[2]}<br>X: %{x:.2f}<br>Y: %{y:.2f}<extra></extra>",
+      customdata: [[traceYearLabel(xs.traceNumber), xp[0].label, xs.traceNumber, yp[0].label]],
+      hovertemplate: "%{customdata[0]} (Trace %{customdata[2]})<br>X: %{x:.2f}<br>Y: %{y:.2f}<extra></extra>",
       showlegend: false,
       meta: xs.traceNumber,
     });
@@ -1392,11 +1460,20 @@ function renderPresetBar() {
   const bar = document.getElementById("presetBar");
   bar.style.display = "flex";
   bar.innerHTML = "";
+
+  const label = document.createElement("span");
+  label.className = "preset-bar-label";
+  label.textContent = "Charts";
+  bar.appendChild(label);
+
   PRESETS.forEach((preset, idx) => {
     const btn = document.createElement("button");
     btn.textContent = preset.name || preset.id;
     btn.dataset.idx = String(idx);
-    btn.addEventListener("click", () => selectPreset(idx));
+    btn.addEventListener("click", () => {
+      hideDashboardView();
+      selectPreset(idx);
+    });
     bar.appendChild(btn);
     if (idx === 0 && (preset.description || "")) {
       const desc = document.createElement("div");
