@@ -24,7 +24,7 @@
   .home-cap { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 6px 4px 0; font-size: 11px; color: var(--ink-faint); }
   .home-cap[hidden] { display: none; }
   .home-cap b { color: var(--ink-soft); }
-  .home-cap-val { font-weight: 700; color: var(--accent); }
+  .home-cap-val { font-weight: 800; font-size: 12px; color: var(--accent); }
   .home-gap { height: 14px; }
   .home-card h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: var(--ink); }
   .home-card p { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--ink-soft); flex: 1 1 auto; }
@@ -134,9 +134,12 @@
     keys.forEach(function (k) { body += line(f, sec.scen[k], SCEN_COLOR[k] || "#167c80", 2.4); });
     return '<svg viewBox="0 0 ' + VB_W + " " + VB_H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + sec.label + '">' + body + "</svg>";
   }
+  // function caption(sec, kindWord) {
+  //   return "<b>" + sec.label + "</b> &middot; " + kindWord + " " + fmtMonth(sec.run) +
+  //          '<span class="home-cap-val">' + fmtVal(sec.last_obs.value) + " " + sec.unit + " observed " + fmtMonth(sec.last_obs.month) + "</span>";
+  // }
   function caption(sec, kindWord) {
-    return "<b>" + sec.label + "</b> &middot; " + kindWord + " " + fmtMonth(sec.run) +
-           '<span class="home-cap-val">' + fmtVal(sec.last_obs.value) + " " + sec.unit + " observed " + fmtMonth(sec.last_obs.month) + "</span>";
+    return '<span class="home-cap-val">' + kindWord + ": " + fmtMonth(sec.run) + "</span>";
   }
   function paint(id, capId, sec, svgFn, kindWord) {
     var box = document.getElementById(id), cap = document.getElementById(capId);
@@ -150,8 +153,8 @@
   fetch("data/home.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
-      paint("espPreview", "espCaption", d.esp, svgEsp, "latest ESP run");
-      paint("msPreview", "msCaption", d.ms24, svgMs, "latest study");
+      paint("espPreview", "espCaption", d.esp, svgEsp, "Latest ESP run");
+      paint("msPreview", "msCaption", d.ms24, svgMs, "Latest study");
     })
     .catch(function () { /* no home.json yet: static previews stay */ });
 
