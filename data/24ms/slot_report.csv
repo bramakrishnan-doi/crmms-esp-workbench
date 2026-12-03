@@ -1,0 +1,123 @@
+group,label,kind,unit,unit_source,sdi,name,n_runs,first,last,has_area_capacity
+Blue Mesa,Pool Elevation,elevation,ft,guess,,Blue Mesa.Pool Elevation,377,2010-07,2028-09,False
+Blue Mesa,Storage,storage,acre-ft,guess,1714,"Blue Mesa.storage, end of period reading (SDI 1714)",377,2010-07,2028-09,False
+Blue Mesa,Inflow,inflow,acre-ft,guess,1835,Blue Mesa.volume of inflow (SDI 1835),377,2010-07,2028-09,False
+Blue Mesa,Unregulated inflow,inflow,acre-ft,guess,1852,Blue Mesa.volume of unregulated inflow (SDI 1852),377,2010-07,2028-09,False
+Blue Mesa,Bypass release,release,acre-ft,guess,4150,Blue Mesa.volume of bypass release (SDI 4150),377,2010-07,2028-09,False
+Blue Mesa,Power releases,release,acre-ft,guess,2259,Blue Mesa.volume of power releases (SDI 2259),377,2010-07,2028-09,False
+Blue Mesa,Total release,release,acre-ft,guess,1915,Blue Mesa.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 1915),377,2010-07,2028-09,False
+Blue Mesa,Evaporation,evaporation,acre-ft,guess,1770,Blue Mesa.volume of evaporation (SDI 1770),377,2010-07,2028-09,False
+CAP Main Canal (CAP source),Diversion,delivery,acre-ft,guess,2069,CAP Main Canal  (CAP source).volume of diversion (SDI 2069),376,2010-07,2028-09,False
+Crystal,Pool Elevation,elevation,ft,guess,,Crystal.Pool Elevation,377,2010-07,2028-09,False
+Crystal,Storage,storage,acre-ft,guess,1716,"Crystal.storage, end of period reading (SDI 1716)",377,2010-07,2028-09,False
+Crystal,Inflow,inflow,acre-ft,guess,1837,Crystal.volume of inflow (SDI 1837),377,2010-07,2028-09,False
+Crystal,Side inflow,inflow,acre-ft,guess,1846,Crystal.volume of side inflow (SDI 1846),377,2010-07,2028-09,False
+Crystal,Unregulated inflow,inflow,acre-ft,guess,1854,Crystal.volume of unregulated inflow (SDI 1854),377,2010-07,2028-09,False
+Crystal,Bypass release,release,acre-ft,guess,4158,Crystal.volume of bypass release (SDI 4158),377,2010-07,2028-09,False
+Crystal,Flow,release,acre-ft,guess,1594,Crystal.volume of flow (SDI 1594),377,2010-07,2028-09,False
+Crystal,Flow,release,acre-ft,guess,2262,Crystal.volume of flow (SDI 2262),377,2010-07,2028-09,False
+Crystal,Power releases,release,acre-ft,guess,2260,Crystal.volume of power releases (SDI 2260),377,2010-07,2028-09,False
+Crystal,Total release,release,acre-ft,guess,1917,Crystal.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 1917),377,2010-07,2028-09,False
+Davis Dam Powerplant,"Average net energy leaving plant,excluding station uses & losses",power,MWh,guess,2071,"Davis Dam Powerplant.average net energy leaving plant,excluding station uses & losses (SDI 2071)",376,2010-07,2028-09,False
+Davis Dam Powerplant,Difference in headwater and tailwater elevations,power,ft,guess,8907,"Davis Dam Powerplant.difference in headwater and tailwater elevations, end of period reading (SDI 8907)",376,2010-07,2028-09,False
+Davis Dam Powerplant,"Energy conversion, energy produced per volume of release",power,kWh/af,guess,2277,"Davis Dam Powerplant.energy conversion, energy produced per volume of release (SDI 2277)",376,2010-07,2028-09,False
+Davis Dam Powerplant,"Maintenance factor, indicating percent total capacity available",power,fraction,guess,2075,"Davis Dam Powerplant.maintenance factor, indicating percent total capacity available (SDI 2075)",376,2010-07,2028-09,False
+Davis Dam Powerplant,Total available plant generation capacity,power,MW,guess,2079,Davis Dam Powerplant.total available plant generation capacity (SDI 2079),376,2010-07,2028-09,False
+Flaming Gorge,Pool Elevation,elevation,ft,guess,,Flaming Gorge.Pool Elevation,377,2010-07,2028-09,False
+Flaming Gorge,Reservoir bank storage,storage,acre-ft,guess,1711,"Flaming Gorge.reservoir bank storage, end of period reading (SDI 1711)",377,2010-07,2028-09,False
+Flaming Gorge,Storage,storage,acre-ft,guess,1718,"Flaming Gorge.storage, end of period reading (SDI 1718)",377,2010-07,2028-09,False
+Flaming Gorge,Inflow,inflow,acre-ft,guess,1839,Flaming Gorge.volume of inflow (SDI 1839),377,2010-07,2028-09,False
+Flaming Gorge,Unregulated inflow,inflow,acre-ft,guess,1855,Flaming Gorge.volume of unregulated inflow (SDI 1855),377,2010-07,2028-09,False
+Flaming Gorge,Bypass release,release,acre-ft,guess,4165,Flaming Gorge.volume of bypass release (SDI 4165),377,2010-07,2028-09,False
+Flaming Gorge,Flow,release,acre-ft,guess,1589,Flaming Gorge.volume of flow (SDI 1589),377,2010-07,2028-09,False
+Flaming Gorge,Flow,release,acre-ft,guess,1596,Flaming Gorge.volume of flow (SDI 1596),377,2010-07,2028-09,False
+Flaming Gorge,Power releases,release,acre-ft,guess,2258,Flaming Gorge.volume of power releases (SDI 2258),377,2010-07,2028-09,False
+Flaming Gorge,Total release,release,acre-ft,guess,1919,Flaming Gorge.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 1919),377,2010-07,2028-09,False
+Flaming Gorge,Evaporation,evaporation,acre-ft,guess,1773,Flaming Gorge.volume of evaporation (SDI 1773),377,2010-07,2028-09,False
+Fontenelle,Pool Elevation,elevation,ft,guess,,Fontenelle.Pool Elevation,377,2010-07,2028-09,False
+Fontenelle,Storage,storage,acre-ft,guess,1717,"Fontenelle.storage, end of period reading (SDI 1717)",377,2010-07,2028-09,False
+Fontenelle,Inflow,inflow,acre-ft,guess,1838,Fontenelle.volume of inflow (SDI 1838),377,2010-07,2028-09,False
+Fontenelle,Bypass release,release,acre-ft,guess,4162,Fontenelle.volume of bypass release (SDI 4162),377,2010-07,2028-09,False
+Fontenelle,Power releases,release,acre-ft,guess,2257,Fontenelle.volume of power releases (SDI 2257),377,2010-07,2028-09,False
+Fontenelle,Total release,release,acre-ft,guess,1918,Fontenelle.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 1918),377,2010-07,2028-09,False
+Fontenelle,Evaporation,evaporation,acre-ft,guess,1772,Fontenelle.volume of evaporation (SDI 1772),377,2010-07,2028-09,False
+Hoover Dam Powerplant,Difference in headwater and tailwater elevations,power,ft,guess,8906,"Hoover Dam Powerplant.difference in headwater and tailwater elevations, end of period reading (SDI 8906)",376,2010-07,2028-09,False
+Hoover Dam Powerplant,"Energy conversion, energy produced per volume of release",power,kWh/af,guess,2073,"Hoover Dam Powerplant.energy conversion, energy produced per volume of release (SDI 2073)",376,2010-07,2028-09,False
+Hoover Dam Powerplant,"Maintenance factor, indicating percent total capacity available",power,fraction,guess,2074,"Hoover Dam Powerplant.maintenance factor, indicating percent total capacity available (SDI 2074)",376,2010-07,2028-09,False
+Hoover Dam Powerplant,Total available plant generation capacity,power,MW,guess,2078,Hoover Dam Powerplant.total available plant generation capacity (SDI 2078),376,2010-07,2028-09,False
+Hoover Dam Powerplant,Total energy,power,MWh,guess,2070,Hoover Dam Powerplant.total energy (SDI 2070),376,2010-07,2028-09,False
+Lake Havasu,Pool Elevation,elevation,ft,guess,2101,"Lake Havasu.reservoir ws elevation, end of period primary reading (SDI 2101)",376,2010-07,2028-09,False
+Lake Havasu,Change in reservoir storage for period,storage,acre-ft,guess,2099,Lake Havasu.change in reservoir storage for period (SDI 2099),376,2010-07,2028-09,False
+Lake Havasu,Storage,storage,acre-ft,guess,2087,"Lake Havasu.storage, end of period reading (SDI 2087)",376,2010-07,2028-09,False
+Lake Havasu,Side inflow,inflow,acre-ft,guess,2095,Lake Havasu.volume of side inflow (SDI 2095),376,2010-07,2028-09,False
+Lake Havasu,Average power release,release,cfs,guess,2146,Lake Havasu.average power release (SDI 2146),376,2010-07,2028-09,False
+Lake Havasu,Average total release,release,cfs,guess,2097,Lake Havasu.average total release (sum of all average reservoir release methods) (SDI 2097),377,2010-07,2028-09,False
+Lake Havasu,Power releases,release,acre-ft,guess,2214,Lake Havasu.volume of power releases (SDI 2214),376,2010-07,2028-09,False
+Lake Havasu,Total release,release,acre-ft,guess,2116,Lake Havasu.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 2116),377,2010-07,2028-09,False
+Lake Havasu,Evaporation,evaporation,acre-ft,guess,1778,Lake Havasu.volume of evaporation (SDI 1778),376,2010-07,2028-09,False
+Lake Mead,Pool Elevation,elevation,ft,guess,,Mead.Pool Elevation,376,2010-07,2028-09,True
+Lake Mead,Change in reservoir storage for period,storage,acre-ft,guess,2319,Lake Mead.change in reservoir storage for period (SDI 2319),376,2010-07,2028-09,False
+Lake Mead,Reservoir bank storage,storage,acre-ft,guess,2084,"Lake Mead.reservoir bank storage, end of period reading (SDI 2084)",376,2010-07,2028-09,False
+Lake Mead,Storage,storage,acre-ft,guess,1721,"Lake Mead.storage, end of period reading (SDI 1721)",376,2010-07,2028-09,False
+Lake Mead,Side inflow,inflow,acre-ft,guess,2093,Lake Mead.volume of side inflow (SDI 2093),376,2010-07,2028-09,False
+Lake Mead,Average power release,release,cfs,guess,1863,Lake Mead.average power release (SDI 1863),376,2010-07,2028-09,False
+Lake Mead,Average total release,release,cfs,guess,1874,Lake Mead.average total release (sum of all average reservoir release methods) (SDI 1874),376,2010-07,2028-09,False
+Lake Mead,Power releases,release,acre-ft,guess,2212,Lake Mead.volume of power releases (SDI 2212),376,2010-07,2028-09,False
+Lake Mead,Total release,release,acre-ft,guess,2114,Lake Mead.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 2114),376,2010-07,2028-09,False
+Lake Mead,Evaporation,evaporation,acre-ft,guess,1776,Lake Mead.volume of evaporation (SDI 1776),376,2010-07,2028-09,False
+Lake Mead,Downstream requirement,delivery,acre-ft,guess,2103,Lake Mead.volume of downstream requirement (SDI 2103),376,2010-07,2028-09,False
+Lake Mohave,Pool Elevation,elevation,ft,guess,2100,"Lake Mohave.reservoir ws elevation, end of period primary reading (SDI 2100)",376,2010-07,2028-09,False
+Lake Mohave,Change in reservoir storage for period,storage,acre-ft,guess,2098,Lake Mohave.change in reservoir storage for period (SDI 2098),376,2010-07,2028-09,False
+Lake Mohave,Storage,storage,acre-ft,guess,2086,"Lake Mohave.storage, end of period reading (SDI 2086)",376,2010-07,2028-09,False
+Lake Mohave,Side inflow,inflow,acre-ft,guess,2094,Lake Mohave.volume of side inflow (SDI 2094),376,2010-07,2028-09,False
+Lake Mohave,Average power release,release,cfs,guess,2166,Lake Mohave.average power release (SDI 2166),376,2010-07,2028-09,False
+Lake Mohave,Average total release,release,cfs,guess,2096,Lake Mohave.average total release (sum of all average reservoir release methods) (SDI 2096),376,2010-07,2028-09,False
+Lake Mohave,Power releases,release,acre-ft,guess,2213,Lake Mohave.volume of power releases (SDI 2213),376,2010-07,2028-09,False
+Lake Mohave,Spill,release,acre-ft,guess,19269,Lake Mohave.volume of spill (SDI 19269),376,2010-07,2028-09,False
+Lake Mohave,Total release,release,acre-ft,guess,2115,Lake Mohave.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 2115),376,2010-07,2028-09,False
+Lake Mohave,Evaporation,evaporation,acre-ft,guess,1777,Lake Mohave.volume of evaporation (SDI 1777),376,2010-07,2028-09,False
+Mexico Operations,Mexico's wet water delivery,delivery,acre-ft,guess,29107,Mexico Operations.Mexico's wet water delivery (SDI 29107),167,2010-07,2028-09,False
+Mexico Operations,Mexico's wet water flow,delivery,cfs,guess,29188,Mexico Operations.Mexico's wet water flow (SDI 29188),167,2019-01,2028-09,False
+Morrow Point,Pool Elevation,elevation,ft,guess,,Morrow Point.Pool Elevation,377,2010-07,2028-09,False
+Morrow Point,Storage,storage,acre-ft,guess,1715,"Morrow Point.storage, end of period reading (SDI 1715)",377,2010-07,2028-09,False
+Morrow Point,Inflow,inflow,acre-ft,guess,1836,Morrow Point.volume of inflow (SDI 1836),377,2010-07,2028-09,False
+Morrow Point,Side inflow,inflow,acre-ft,guess,1845,Morrow Point.volume of side inflow (SDI 1845),377,2010-07,2028-09,False
+Morrow Point,Unregulated inflow,inflow,acre-ft,guess,1853,Morrow Point.volume of unregulated inflow (SDI 1853),377,2010-07,2028-09,False
+Morrow Point,Bypass release,release,acre-ft,guess,4154,Morrow Point.volume of bypass release (SDI 4154),377,2010-07,2028-09,False
+Morrow Point,Power releases,release,acre-ft,guess,2261,Morrow Point.volume of power releases (SDI 2261),377,2010-07,2028-09,False
+Morrow Point,Total release,release,acre-ft,guess,1916,Morrow Point.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 1916),377,2010-07,2028-09,False
+Morrow Point,Evaporation,evaporation,acre-ft,guess,1771,Morrow Point.volume of evaporation (SDI 1771),185,2010-07,2028-09,False
+MWD Canal (MWD source),Diversion,delivery,acre-ft,guess,2068,MWD Canal (MWD source).volume of diversion (SDI 2068),376,2010-07,2028-09,False
+Navajo,Pool Elevation,elevation,ft,guess,,Navajo.Pool Elevation,377,2010-07,2028-09,False
+Navajo,Storage,storage,acre-ft,guess,1720,"Navajo.storage, end of period reading (SDI 1720)",377,2010-07,2028-09,False
+Navajo,Inflow,inflow,acre-ft,guess,1841,Navajo.volume of inflow (SDI 1841),377,2010-07,2028-09,False
+Navajo,Modified unregulated inflow,inflow,acre-ft,guess,2388,Navajo.volume of modified unregulated inflow (SDI 2388),377,2010-07,2028-09,False
+Navajo,Flow,release,acre-ft,guess,1592,Navajo.volume of flow (SDI 1592),377,2010-07,2028-09,False
+Navajo,Flow,release,acre-ft,guess,2263,Navajo.volume of flow (SDI 2263),377,2010-07,2028-09,False
+Navajo,Flow,release,acre-ft,guess,2414,Navajo.volume of flow (SDI 2414),377,2010-07,2028-09,False
+Navajo,Total release,release,acre-ft,guess,1921,Navajo.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 1921),377,2010-07,2028-09,False
+Navajo,Evaporation,evaporation,acre-ft,guess,1775,Navajo.volume of evaporation (SDI 1775),377,2010-07,2028-09,False
+Parker Dam Powerplant,"Average net energy leaving plant,excluding station uses & losses",power,MWh,guess,2072,"Parker Dam Powerplant.average net energy leaving plant,excluding station uses & losses (SDI 2072)",376,2010-07,2028-09,False
+Parker Dam Powerplant,Difference in headwater and tailwater elevations,power,ft,guess,8908,"Parker Dam Powerplant.difference in headwater and tailwater elevations, end of period reading (SDI 8908)",376,2010-07,2028-09,False
+Parker Dam Powerplant,"Energy conversion, energy produced per volume of release",power,kWh/af,guess,2278,"Parker Dam Powerplant.energy conversion, energy produced per volume of release (SDI 2278)",376,2010-07,2028-09,False
+Parker Dam Powerplant,"Maintenance factor, indicating percent total capacity available",power,fraction,guess,2076,"Parker Dam Powerplant.maintenance factor, indicating percent total capacity available (SDI 2076)",376,2010-07,2028-09,False
+Parker Dam Powerplant,Total available plant generation capacity,power,MW,guess,2080,Parker Dam Powerplant.total available plant generation capacity (SDI 2080),376,2010-07,2028-09,False
+Powell,Pool Elevation,elevation,ft,guess,,Powell.Pool Elevation,377,2010-07,2028-09,True
+Powell,Reservoir bank storage,storage,acre-ft,guess,1712,"Powell.reservoir bank storage, end of period reading (SDI 1712)",377,2010-07,2028-09,False
+Powell,Storage,storage,acre-ft,guess,1719,"Powell.storage, end of period reading (SDI 1719)",377,2010-07,2028-09,False
+Powell,Inflow,inflow,acre-ft,guess,1840,Powell.volume of inflow (SDI 1840),377,2010-07,2028-09,False
+Powell,Unregulated inflow,inflow,acre-ft,guess,1856,Powell.volume of unregulated inflow (SDI 1856),377,2010-07,2028-09,False
+Powell,Bypass release,release,acre-ft,guess,4168,Powell.volume of bypass release (SDI 4168),377,2010-07,2028-09,False
+Powell,Flow,release,acre-ft,guess,1578,Powell.volume of flow (SDI 1578),377,2010-07,2028-09,False
+Powell,Power releases,release,acre-ft,guess,2216,Powell.volume of power releases (SDI 2216),377,2010-07,2028-09,False
+Powell,Total release,release,acre-ft,guess,1920,Powell.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 1920),377,2010-07,2028-09,False
+Powell,Evaporation,evaporation,acre-ft,guess,1774,Powell.volume of evaporation (SDI 1774),377,2010-07,2028-09,False
+Pumping from Lake Mead,Flow,release,acre-ft,guess,2066,Pumping from Lake Mead.volume of flow (SDI 2066),376,2010-07,2028-09,False
+Taylor Park,Pool Elevation,elevation,ft,guess,,Taylor Park.Pool Elevation,377,2010-07,2028-09,False
+Taylor Park,Storage,storage,acre-ft,guess,1713,"Taylor Park.storage, end of period reading (SDI 1713)",377,2010-07,2028-09,False
+Taylor Park,Inflow,inflow,acre-ft,guess,1834,Taylor Park.volume of inflow (SDI 1834),377,2010-07,2028-09,False
+Taylor Park,Total release,release,acre-ft,guess,1914,Taylor Park.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 1914),377,2010-07,2028-09,False
+Vallecito,Pool Elevation,elevation,ft,guess,,Vallecito.Pool Elevation,377,2010-07,2028-09,False
+Vallecito,Storage,storage,acre-ft,guess,1731,"Vallecito.storage, end of period reading (SDI 1731)",377,2010-07,2028-09,False
+Vallecito,Inflow,inflow,acre-ft,guess,2255,Vallecito.volume of inflow (SDI 2255),377,2010-07,2028-09,False
+Vallecito,Total release,release,acre-ft,guess,2264,Vallecito.volume of total release (sum of the volumes of all reservoir release methods over interval) (SDI 2264),377,2010-07,2028-09,False

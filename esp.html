@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRMMS ESP Visualization and Comparison Tool</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  :root {
+    --ink: #122331;
+    --ink-soft: #334957;
+    --ink-faint: #6b7f8b;
+    --line: #dbe5e9;
+    --line-soft: #eaf0f2;
+    --panel: #ffffff;
+    --bg: #f7fafb;
+    --accent: #167c80;
+    --warn: #ad6a20;
+    --error: #a84d4d;
+    --ok: #2e7d43;
+    --shadow-sm: 0 8px 24px rgba(28, 56, 70, .08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 8% 3%, rgba(22, 124, 128, .09), transparent 25rem),
+      linear-gradient(180deg, #f7fafb 0, #f3f7f8 42rem, #f7fafb 100%);
+    color: var(--ink);
+    font-size: 13px;
+    padding-bottom: 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: rgba(250, 252, 252, .86);
+    border-bottom: 1px solid rgba(219, 229, 233, .9);
+    padding: 14px 22px 12px;
+  }
+  header .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  header .header-left {
+    flex: 1 1 auto;
+  }
+  header .header-right {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  header .tagline {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+  }
+  .run-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    height: 38px;
+    padding: 0 18px;
+    letter-spacing: 0.01em;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    white-space: nowrap;
+    box-sizing: border-box;
+    line-height: 1;
+    margin: 0;
+  }
+  .docs-link {
+    display: inline-block;
+    margin: 8px 0 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--accent);
+  }
+  .docs-link:hover { color: #116366; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 0 22px; }
+
+  #statusPanel { margin-top: 14px; }
+  .status-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .status-card.loading { color: var(--ink-soft); }
+  .status-card.error { border-color: #e5b5b0; background: #fdf6f5; color: var(--error); }
+  .status-card.summary { color: var(--ink-soft); }
+  .status-card.summary b { color: var(--ink); }
+  .warn-line { color: var(--warn); }
+  .conflict-line { color: var(--error); }
+
+  #dropZone {
+    display: none;
+    margin-top: 16px;
+    border: 2px dashed #a9bcc4;
+    border-radius: 12px;
+    background: var(--panel);
+    padding: 42px 20px;
+    text-align: center;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  #dropZone.dragover { border-color: var(--accent); background: #f0f7f7; }
+  #dropZone h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--ink); }
+  #dropZone p { margin: 4px 0; font-size: 12px; color: var(--ink-faint); }
+  #dropZone input[type=file] { display: none; }
+  #dropZone .browse {
+    display: inline-block; margin-top: 10px; padding: 7px 16px;
+    background: var(--accent); color: #fff; border-radius: 6px;
+    font-size: 12.5px; font-weight: 600;
+  }
+
+  #presetBar {
+    display: none;
+    margin: 18px 0 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #presetBar button {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 7px 14px;
+    cursor: pointer;
+  }
+  #presetBar button:hover { border-color: var(--accent); color: var(--accent); }
+  #presetBar button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #tablePresetBar {
+    display: none;
+    margin: 0 0 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  #tablePresetBar .bar-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--ink-faint);
+    margin-right: 2px;
+  }
+  #tablePresetBar button {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 7px 14px;
+    cursor: pointer;
+  }
+  #tablePresetBar button:hover { border-color: var(--accent); color: var(--accent); }
+  #tablePresetBar button.active { background: var(--navy, #0b3144); border-color: var(--navy, #0b3144); color: #fff; }
+
+  /* custom table blocks */
+  /* Reservoir Data / Reservoir Charts cards */
+  .res-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: var(--shadow-sm); padding: 14px 16px;
+    font-family: inherit; text-align: left;
+  }
+  .res-card-name { font-size: 15px; font-weight: 800; color: var(--ink); cursor: pointer; display: flex; align-items: baseline; gap: 6px; }
+  .res-card-name:hover { color: var(--accent, #177c80); }
+  .res-card-name .res-chevron { color: var(--ink-faint); font-size: 12px; }
+  .res-card-name .res-card-count { margin-left: auto; font-weight: 400; }
+  .res-card-open { border-color: var(--accent, #177c80); background: #f4fafb; }
+  .res-check {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--ink-soft); cursor: pointer; user-select: none;
+  }
+  .res-check input { width: auto; accent-color: #177c80; }
+  .res-chip {
+    font-size: 10.5px; color: var(--ink-soft); background: #eef3f4;
+    border: 1px solid var(--line-soft); border-radius: 20px; padding: 2px 9px;
+  }
+  .table-block {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    min-width: 0;  /* grid items must be allowed to shrink; the scroll wrapper scrolls */
+  }
+  .table-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .table-block-head strong { font-size: 14px; color: var(--ink); }
+  .table-block-head .table-block-sub { font-size: 11px; color: var(--ink-faint); }
+  .table-block-head .table-remove { margin-left: auto; color: #a8443f; border-color: #e4c6c3; }
+  .table-block-head .table-remove:hover { background: #faf0ef; }
+  .add-slot-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .add-slot-row select { max-width: 340px; }
+  .table-block .dt-scroll { border-radius: 8px; }
+  .total-col { background: #f6f9fa; color: var(--ink-soft); }
+  .dt-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  #dataTableSection.dt-highlight .dt-controls { display: none; }
+  .dt-slot-heading {
+    margin: 14px 0 6px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft);
+  }
+  .dt-slot-heading small { font-weight: 400; color: var(--ink-faint); }
+  .filters-panel { margin: 8px; border: 1px solid var(--line-soft); border-radius: 10px; background: #fbfcfc; }
+  .filters-panel > summary { padding: 8px 11px; font-weight: 800; cursor: pointer; font-size: 11.5px; color: var(--ink-soft); }
+  /* compact 7-column layout: controls hug the left in ~2 rows */
+  .filters-grid { display: grid; grid-template-columns: repeat(7, max-content); gap: 8px 10px; align-items: end; justify-content: start; padding: 4px 11px 12px; }
+  .filters-grid label { display: grid; gap: 3px; font-size: 10px; font-weight: 700; color: var(--ink-faint); }
+  .filters-grid select, .filters-grid input {
+    font-family: inherit; font-size: 11.5px; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px; background: #fff;
+  }
+  .filters-grid .check-row { display: flex; gap: 5px; align-items: center; font-size: 11.5px; color: var(--ink-soft); font-weight: 400; text-transform: none; white-space: nowrap; }
+  .filters-grid .check-row input { width: auto; }
+  .filters-grid [data-tfield="slot"] { width: 200px; }
+  .filters-grid [data-tfield="rows"] { width: 165px; }
+  .filters-grid [data-tfield="stat"] { width: 120px; }
+  .filters-grid [data-tfield="traces"] { width: 130px; }
+  .filters-grid [data-tfield="yearFrom"], .filters-grid [data-tfield="yearTo"] { width: 78px; }
+  .filters-grid [data-tfield="months"] { width: 115px; }
+  .filters-grid [data-tfield="pageFilterOp"] { width: 72px; }
+  .filters-grid [data-tfield="decimals"] { width: 64px; }
+  .filters-grid [data-tfield="scale"] { width: 115px; }
+  .filters-grid [data-tfield="pageFilterValue"], .filters-grid [data-tfield="pageFilterValue2"] { width: 90px; }
+  .filters-grid [data-tfield="pageFilterMode"] { width: 145px; }
+  .data-table tr.row-selected td, .data-table tr.row-selected th, .scatter-points-table tr.row-selected td, .scatter-points-table tr.row-selected th { background: #e4f3f1 !important; }
+  .data-table td.period { cursor: pointer; }
+  #presetBar .preset-desc {
+    flex-basis: 100%;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    margin: 2px 0 0 2px;
+  }
+
+  #plotGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1200px) { #plotGrid { grid-template-columns: 1fr; } }
+  .plot-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 8px;
+    min-width: 0;
+  }
+  .plot-card .plot-slot-warning {
+    padding: 18px 16px;
+    color: var(--warn);
+    font-size: 12.5px;
+  }
+  .plot-card .js-plotly-plot { width: 100% !important; }
+
+  footer {
+    margin-top: 26px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+
+  /* ---- chart toolbar & per-card controls ---- */
+  #chartToolbar {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  #chartToolbar label { display: inline-flex; align-items: center; gap: 5px; }
+  #chartToolbar select, #chartToolbar input[type=number] {
+    font-family: inherit; font-size: 12px; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; background: #fff;
+  }
+  #chartToolbar button, .card-controls button, .trace-actions button, .add-pop button {
+    font-family: inherit; font-size: 11.5px; font-weight: 600;
+    color: var(--ink-soft); background: #f2f5f7;
+    border: 1px solid var(--line); border-radius: 5px;
+    padding: 3px 10px; cursor: pointer;
+  }
+  #chartToolbar button:hover, .card-controls button:hover,
+  .trace-actions button:hover, .add-pop button:hover { border-color: var(--accent); color: var(--accent); }
+  #chartToolbar summary, .card-controls summary { cursor: pointer; user-select: none; }
+  #chartToolbar summary { font-weight: 600; color: var(--ink-soft); }
+  .trace-pop, .add-pop, .files-pop {
+    position: absolute; z-index: 30;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 6px 22px rgba(30, 45, 55, 0.14);
+    padding: 10px 12px; margin-top: 6px;
+    max-height: 320px; overflow: auto;
+  }
+  #traceControl, #addPlotControl, #filesControl { position: relative; }
+  .files-pop {
+    min-width: 280px; max-width: 400px;
+    right: 0;
+  }
+  .files-pop-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding-bottom: 8px; margin-bottom: 8px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .files-pop-title { font-weight: 600; font-size: 12px; color: var(--ink); }
+  .files-unload-all {
+    font-size: 11px !important; padding: 2px 7px !important;
+    color: #c0392b !important; background: #fdf2f2 !important; border-color: #f5c6cb !important;
+  }
+  .files-unload-all:hover {
+    background: #f8d7da !important; border-color: #c0392b !important; color: #a93226 !important;
+  }
+  .files-list {
+    display: flex; flex-direction: column; gap: 5px;
+    max-height: 220px; overflow-y: auto;
+  }
+  .file-item {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 5px 8px; background: #fbfcfc;
+    border: 1px solid var(--line-soft); border-radius: 5px;
+  }
+  .file-item-info { min-width: 0; flex: 1; }
+  .file-item-name {
+    font-weight: 600; font-size: 11.5px; color: var(--ink-soft);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .file-item-meta {
+    font-size: 10px; color: var(--ink-faint); margin-top: 2px;
+  }
+  .file-remove-btn {
+    flex: none; width: 20px; height: 20px; padding: 0 !important;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 4px; font-size: 13px !important; line-height: 1 !important;
+    color: var(--ink-faint) !important; background: transparent !important;
+    border: 1px solid transparent !important; cursor: pointer;
+  }
+  .file-remove-btn:hover {
+    color: #c0392b !important; background: #fdf2f2 !important; border-color: #f5c6cb !important;
+  }
+  .files-pop-footer {
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft);
+    display: flex; justify-content: flex-end;
+  }
+  .trace-actions { display: flex; gap: 6px; margin-bottom: 8px; }
+  #traceCheckboxes { display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); gap: 2px 10px; }
+  #traceCheckboxes label { display: flex; align-items: center; gap: 5px; font-size: 11.5px; white-space: nowrap; }
+  .add-pop label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+
+  .card-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 8px 8px;
+    border-bottom: 1px solid var(--line-soft);
+    background: #fbfcfc;
+    border-radius: 8px 8px 0 0;
+  }
+  .plot-card-slot { min-width: 160px; flex: 1; overflow: hidden; }
+  .plot-card-slot strong {
+    display: block; font: 600 12px/1.25 "Segoe UI", Tahoma, sans-serif;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-soft);
+  }
+  .plot-card-slot small {
+    display: block; margin-top: 2px; color: var(--ink-faint);
+    font: 400 9px/1.2 "Segoe UI", Tahoma, sans-serif;
+  }
+  .card-year {
+    display: grid; gap: 2px; flex: none;
+    font: 600 9px/1.15 "Segoe UI", Tahoma, sans-serif;
+    color: var(--ink-faint); text-transform: uppercase; letter-spacing: .02em;
+  }
+  .card-year select {
+    min-width: 92px; border: 1px solid var(--line); border-radius: 7px;
+    background: #fff; color: var(--ink-soft); padding: 5px 7px;
+    font: 400 10px/1.2 "Segoe UI", Tahoma, sans-serif; text-transform: none; letter-spacing: 0;
+  }
+  .card-remove {
+    flex: none; align-self: end; height: 29px;
+    font: 600 10px "Segoe UI", Tahoma, sans-serif;
+    color: #8c3f3f; background: #fff4f4; border: 1px solid #edd0d0;
+    border-radius: 7px; padding: 5px 9px; cursor: pointer;
+  }
+  .card-remove:hover { background: #ffecec; }
+  .plot-display-settings { margin: 8px; border: 1px solid var(--line-soft); border-radius: 10px; background: #fbfcfc; }
+  .plot-display-settings > summary { padding: 9px 11px; font-weight: 800; cursor: pointer; font-size: 11.5px; color: var(--ink-soft); }
+  .control-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px; padding: 4px 11px 12px;
+  }
+  .control-grid label {
+    display: flex; flex-direction: column; gap: 2px;
+    font-size: 10.5px; color: var(--ink-faint);
+  }
+  .control-grid label.inline { flex-direction: row; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-soft); }
+  .control-grid input, .control-grid select, .control-grid textarea {
+    font-family: inherit; font-size: 12px; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 5px;
+    padding: 3px 6px; background: #fff; width: 100%;
+  }
+  .control-grid textarea { resize: vertical; min-height: 44px; }
+  .control-grid .field-span { grid-column: 1 / -1; }
+  .control-grid .hint { font-size: 10px; color: var(--ink-faint); }
+  .empty-note { grid-column: 1 / -1; color: var(--ink-faint); padding: 20px 4px; font-size: 12.5px; }
+
+  /* zero-data / no-trace note inside plot cards */
+  .plot-note {
+    margin: 0 8px 8px;
+    padding: 8px 12px;
+    background: #fff3df;
+    border: 1px solid #ecd9b0;
+    border-radius: 8px;
+    color: var(--warn);
+    font-size: 12px;
+  }
+
+  /* keep Plotly's SVG text visually light, as the App does (styles.css:1103) */
+  .plot-area .gtitle, .plot-area .xtitle, .plot-area .ytitle,
+  .plot-area .annotation-text, .plot-area .legendtext, .plot-area .hovertext,
+  .plot-area .xtick text, .plot-area .ytick text {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    text-shadow: none !important;
+    stroke: none !important;
+    stroke-width: 0 !important;
+  }
+
+  /* per-card scatter data table (App's renderScatterDataTables) */
+  .mini-button {
+    font: 600 10px "Segoe UI", Tahoma, sans-serif;
+    color: var(--ink-soft); background: #fff;
+    border: 1px solid var(--line); border-radius: 7px;
+    padding: 5px 9px; cursor: pointer;
+  }
+  .mini-button:hover { border-color: var(--accent); color: var(--accent); }
+  .scatter-data-details { margin: 8px 0 2px; border-top: 1px solid var(--line-soft); padding-top: 7px; }
+  .scatter-data-details > summary { cursor: pointer; color: var(--ink-soft); font-size: 11px; font-weight: 800; }
+  .scatter-data-actions { display: flex; align-items: center; gap: 7px; padding: 8px 0; }
+  .scatter-copy-status { color: var(--ink-faint); font-size: 10px; }
+  .scatter-points-table th button {
+    border: 0; background: transparent; color: inherit;
+    font: inherit; font-weight: 800; cursor: pointer; padding: 0;
+  }
+  .scatter-points-table th button:hover { text-decoration: underline; }
+  .scatter-empty-note { color: var(--ink-faint); font-size: 11.5px; padding: 4px 0; }
+
+  /* linked highlight hint */
+  #highlightInfo {
+    display: none;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  #highlightInfo.active { display: inline; }
+
+  /* data table */
+  #dataTableSection {
+    display: none;
+    margin-top: 22px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 12px 14px;
+  }
+  .dt-head { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
+  .dt-head h2 { margin: 0; font-size: 14.5px; color: #2b3b43; }
+  .dt-head label { font-size: 12px; color: var(--ink-soft); display: inline-flex; gap: 6px; align-items: center; }
+  .dt-head select {
+    font-family: inherit; font-size: 12px; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; background: #fff;
+  }
+  #dtInfo { font-size: 11.5px; color: var(--ink-faint); }
+  .dt-scroll { overflow: auto; max-height: 480px; border: 1px solid var(--line); border-radius: 6px; }
+  /* shared cell gridlines for every data table (main data table, highlight
+   * view groups, scatter data tables, Slot Analysis blocks) */
+  .data-table, .scatter-points-table { border-collapse: separate; border-spacing: 0; font-size: 11px; }
+  .data-table th, .data-table td, .scatter-points-table th, .scatter-points-table td {
+    padding: 3px 9px;
+    border-bottom: 1px solid #e7edf0;   /* subtle row line */
+    border-right: 1px solid #eef2f4;    /* subtle column separator */
+    white-space: nowrap;
+  }
+  .data-table thead th, .scatter-points-table thead th { border-bottom: 1px solid #dce4e8; }
+  .data-table thead th, .scatter-points-table thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: #eef3f4; font-weight: 600; color: var(--ink-soft);
+    cursor: pointer; user-select: none;
+  }
+  .data-table td.period, .data-table th.period, .scatter-points-table td.period, .scatter-points-table th.period {
+    position: sticky; left: 0; z-index: 1;
+    background: #eef3f4; font-weight: 600; text-align: left;
+    border-right: 1px solid #dce4e8;   /* separate the sticky period column from the values */
+    cursor: default; user-select: none;
+  }
+  .data-table thead th.period { z-index: 3; }
+  .data-table td:not(.period), .scatter-points-table td:not(.period) { text-align: right; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .data-table td:not(.period):hover, .scatter-points-table td:not(.period):hover { background: #eef4f5; }
+  .data-table .dt-hl, .scatter-points-table .dt-hl { background: rgba(22, 124, 128, 0.16); color: #0e4f52; font-weight: 700; }
+  .data-table thead th.dt-hl, .scatter-points-table thead th.dt-hl { background: rgba(22, 124, 128, 0.3); }
+  .scatter-points-table td.page-hl { background: rgba(243, 156, 18, 0.3); font-weight: 600; }
+  .data-table .dt-dim, .scatter-points-table .dt-dim { color: #aeb8bd; background: #fafbfc; font-weight: 400; }
+  /* Excel-style drag selection on value cells */
+  .data-table tbody, .scatter-points-table tbody { user-select: none; -webkit-user-select: none; }
+  .data-table td.cell-sel, .scatter-points-table td.cell-sel { background: rgba(52, 120, 190, 0.22) !important; }
+  .data-table td.cell-sel:hover, .scatter-points-table td.cell-sel:hover { background: rgba(52, 120, 190, 0.22) !important; }
+  /* Operating condition probability matrix styling */
+  .prob-matrix-table td.prob-val-cell { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .prob-matrix-table .prob-header-row td { font-size: 12px; letter-spacing: 0.02em; border-top: 1px solid #dce4e8; border-bottom: 1px solid #dce4e8; }
+  .prob-matrix-table .prob-data-row:hover td:not(.period) { background: #eef4f5; }
+  .prob-action-col, .prob-action-cell { width: 95px; min-width: 95px; }
+  .prob-action-cell button { margin: 0 1px; line-height: 1; }
+  #cellStatsBar {
+    display: none; position: fixed; right: 18px; bottom: 16px; z-index: 260;
+    align-items: center; gap: 10px;
+    background: #223140; color: #f2f6f8; font-size: 11.5px;
+    border-radius: 9px; padding: 7px 12px; box-shadow: 0 6px 18px rgba(15, 35, 49, 0.35);
+    font-variant-numeric: tabular-nums; max-width: min(680px, calc(100vw - 36px));
+  }
+  #cellStatsBar.on { display: flex; }
+  #cellStatsBar button {
+    font-family: inherit; font-size: 11px; cursor: pointer;
+    background: #3a4f60; color: #f2f6f8; border: none; border-radius: 6px; padding: 3px 9px;
+  }
+  #cellStatsBar button:hover { background: #4a6275; }
+
+  /* ---- printable report overlay ---- */
+  #reportOverlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 300;
+    background: #fff; overflow: auto;
+  }
+  body.report-mode { overflow: hidden; }
+  body.report-mode #reportOverlay { display: block; }
+  .report-toolbar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: #f2f5f7; border-bottom: 1px solid var(--line);
+    padding: 10px 18px; font-size: 13px; color: var(--ink-soft);
+  }
+  .report-toolbar .report-hint { font-size: 11.5px; color: var(--ink-faint); }
+  .report-toolbar button {
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    color: var(--ink-soft); background: #fff;
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 5px 12px; cursor: pointer;
+  }
+  .report-toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+  .report-toolbar label.inline { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+  .report-page { max-width: 940px; margin: 0 auto; padding: 28px 32px 60px; color: var(--ink); }
+  .report-page h1 { font-size: 21px; margin: 0 0 2px; color: #2b3b43; outline: none; }
+  .report-page .report-meta { font-size: 11.5px; color: var(--ink-faint); margin-bottom: 16px; }
+  .report-page h2 { font-size: 15px; margin: 22px 0 8px; color: #2b3b43; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .report-page h3 { font-size: 13px; margin: 18px 0 2px; color: #2b3b43; }
+  .report-page .report-sub { font-size: 11px; color: var(--ink-faint); margin-bottom: 6px; }
+  .report-page img.report-chart { width: 100%; border: 1px solid var(--line); border-radius: 4px; }
+  .report-page [contenteditable] {
+    outline: none; min-height: 1.5em; font-size: 12.5px; line-height: 1.55;
+    border: 1px dashed transparent; padding: 4px 6px; border-radius: 4px;
+  }
+  .report-page [contenteditable]:empty::before { content: attr(data-ph); color: #b3bcc1; }
+  .report-page [contenteditable]:hover, .report-page [contenteditable]:focus { border-color: var(--line); background: #fafcfc; }
+  .report-page table { border-collapse: collapse; width: 100%; font-size: 9px; }
+  .report-page th, .report-page td { border: 1px solid #dde4e8; padding: 2px 5px; white-space: nowrap; }
+  .report-page thead th { background: #f2f5f7; text-align: right; }
+  .report-page thead th:first-child, .report-page td:first-child { text-align: left; font-weight: 600; }
+  .report-page td.dt-hl, .report-page th.dt-hl { background: rgba(22, 124, 128, 0.15); }
+  .report-page td.dt-dim, .report-page th.dt-dim { color: #b9c2c7; }
+  .report-page .report-table-chunk { margin-top: 14px; overflow-x: auto; }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    body.report-mode > *:not(#reportOverlay) { display: none !important; }
+    #reportOverlay {
+      display: block !important;
+      position: static !important;
+      overflow: visible !important;
+      height: auto !important;
+    }
+    .no-print { display: none !important; }
+    .report-page { max-width: none; padding: 0; }
+    .report-page [contenteditable] { border: none; padding: 0; }
+    .report-page h3 { break-after: avoid; }
+    .report-page img.report-chart { break-inside: avoid; }
+    .report-page table { font-size: 9.5px; }
+    .report-table-chunk + .report-table-chunk { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="header-row">
+      <div class="header-left">
+        <h1 id="pageTitle">CRMMS ESP Visualization and Comparison Tool</h1>
+        <div class="tagline">Viewer for CRMMS ESP Output &middot; renders the CRMMS preset plots &middot; allows custom plot/table creation</div>
+        <!-- <a id="docsLink" class="docs-link" href="#" target="_blank" rel="noopener">User guide</a> -->
+      </div>
+      <div class="header-right">
+        <a class="top-hist-btn" href="index.html" title="Back to the main menu" style="text-decoration:none;">Main Menu</a>
+        <button type="button" id="compareBtn" class="top-hist-btn" onclick="compareWithPrevious()" style="display:none;" title="Compare this run with the previous run">&#8646; Compare</button>
+        <button type="button" id="topHistBtn" class="top-hist-btn" onclick="showDashboardView()" style="display:none;">&larr; Historical Runs</button>
+        <div id="runDateBadge" class="run-badge"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="statusPanel"></div>
+
+  <!-- Historical Runs Dashboard section ( from mockup) -->
+  <section id="dashboardSection" class="hist-card" style="display:none; margin-top: 14px;">
+    <h2>Historical Runs</h2>
+    <div class="hist-sub">Each tile is one monthly model run. Hover for details; click to load that month into the viewer.</div>
+
+    <div class="hist-controls">
+      <input type="search" id="histSearch" placeholder="Search runs&hellip;" aria-label="Search model runs">
+      <label>Year
+        <select id="histYearFilter">
+          <option value="all">All years</option>
+        </select>
+      </label>
+      <!-- <label>View
+        <select id="histViewMode">
+          <option value="grid">Grid</option>
+          <option value="timeline">Timeline</option>
+        </select>
+      </label> -->
+      <button type="button" id="histCompareToggle" class="cmp-btn">&#8646; Compare runs</button>
+    </div>
+
+    <div id="histCompareBar" class="hist-compare-bar" style="display:none;">
+      <span id="histCompareMsg"></span>
+      <button type="button" id="histCompareGo" class="cmp-btn primary" disabled>Compare</button>
+      <button type="button" id="histCompareClear" class="cmp-btn">Clear</button>
+    </div>
+
+    <div id="histBody"></div>
+  </section>
+
+  <!-- Compare two ESP runs (compare.js) -->
+  <section id="compareSection" class="hist-card" style="display:none; margin-top: 14px;">
+    <h2>Compare Runs</h2>
+    <div class="hist-sub">Ensemble min&ndash;max, P10&ndash;P90 and median for two runs, plus the change between them. The older run is the baseline by default.</div>
+    <div class="compare-controls">
+      <label>Baseline <select id="cmpBaseSel"></select></label>
+      <button type="button" id="cmpSwapBtn" class="cmp-btn" title="Swap baseline and comparison">&#8646; Swap</button>
+      <label>Comparison <select id="cmpRunSel"></select></label>
+      <button type="button" id="cmpOlderBtn" class="cmp-btn" title="Make the older run the baseline">Older run = baseline</button>
+    </div>
+    <div id="compareSummary"></div>
+    <div id="compareBody"></div>
+  </section>
+
+  <div id="dropZone">
+    <h2>Drop .rdf or .parquet files here</h2>
+    <p id="dropZoneNote">Data files could not be loaded automatically (opened from disk, or the configured files were not found).</p>
+    <p>All dropped files are merged into one run, matching the CRMMS ESP Compare app.</p>
+    <span class="browse">Browse for files&hellip;</span>
+    <input type="file" id="fileInput" accept=".rdf,.parquet" multiple>
+  </div>
+
+  <nav id="presetBar"></nav>
+  <nav id="tablePresetBar"></nav>
+
+  <div id="chartToolbar">
+    <details id="traceControl">
+      <summary id="traceSummary">Traces</summary>
+      <div class="trace-pop">
+        <div class="trace-actions">
+          <button type="button" data-trace-action="all">All</button>
+          <button type="button" data-trace-action="ensemble">Ensemble only</button>
+          <button type="button" data-trace-action="none">None</button>
+        </div>
+        <div id="traceCheckboxes"></div>
+      </div>
+    </details>
+    <label>Columns
+      <select id="gridColumns">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+      </select>
+    </label>
+    <label>Height <input id="plotHeight" type="number" min="250" max="700" step="10" style="width:64px"></label>
+    <details id="addPlotControl">
+      <summary>Add plot</summary>
+      <div class="add-pop">
+        <label>Slot <select id="addSlot"></select></label>
+        <label>Type
+          <select id="addType">
+            <option value="line">Line</option>
+            <option value="bar">Bar (one bar per trace)</option>
+            <option value="stacked_bar">Stacked bar</option>
+            <option value="scatter">Scatter (X vs Y)</option>
+            <option value="box">Box (per-period distribution)</option>
+          </select>
+        </label>
+        <button type="button" id="addPlotBtn">Add plot</button>
+      </div>
+    </details>
+    <button type="button" id="resetPresetBtn" title="Undo all adjustments made to this preset">Reset preset</button>
+    <button type="button" id="buildReportBtn" title="Build a printable report with all charts, notes and the data table">Build report</button>
+    <details id="filesControl">
+      <summary id="filesSummary">Files: 0</summary>
+      <div class="files-pop">
+        <div class="files-pop-header">
+          <span class="files-pop-title">Loaded RDF files</span>
+          <button type="button" id="unloadAllFilesBtn" class="files-unload-all" title="Unload all loaded RDF files">Unload all</button>
+        </div>
+        <div id="loadedFilesList" class="files-list"></div>
+        <div class="files-pop-footer">
+          <button type="button" id="popAddFilesBtn">+ Add RDF files</button>
+        </div>
+      </div>
+    </details>
+    <button type="button" id="addFilesBtn" title="Add .rdf files to the dataset (merges with currently loaded data)">Add RDF files</button>
+    <span id="highlightInfo"></span>
+  </div>
+
+  <main id="plotGrid"></main>
+
+  <section id="dataTableSection">
+    <div class="dt-head">
+      <h2>Data table</h2>
+      <span id="dtControls" class="dt-controls">
+        <label>Slot <select id="dtSlot"></select></label>
+        <label class="inline"><input type="checkbox" id="dtOnlyVisible"> Only visible traces</label>
+      </span>
+      <span id="dtInfo"></span>
+      <span id="dtHint">Click a value cell to highlight that trace in every chart; click or drag column headers and period rows to select columns and rows; Esc clears.</span>
+    </div>
+    <div id="dtTables"></div>
+  </section>
+
+  <footer>CRMMS ESP plots and data viewer</footer>
+</div>
+
+<div id="reportOverlay">
+  <div class="report-toolbar no-print">
+    <strong>Report preview</strong>
+    <span class="report-hint">Edit the title, notes and assumptions directly, then print.</span>
+    <button type="button" id="reportPrintBtn">Print / Save as PDF</button>
+    <label class="inline"><input type="checkbox" id="reportTableToggle" checked> Include data table</label>
+    <button type="button" id="reportCloseBtn">Close</button>
+  </div>
+  <div class="report-page" id="reportPage"></div>
+</div>
+
+<script src="plotly.min.js"></script>
+
+<script>
+"use strict";
+
+/* =========================================================================
+ * CONFIGURATION — EDIT THIS when hosting on GitHub Pages or any web server.
+ *
+ * List the RDF files to load, as paths relative to THIS HTML file. The files
+ * are fetched automatically on page load — no clicks, no permission prompts.
+ * Typically you commit your RDF files into a  data/  folder next to this
+ * file and list them here, e.g.:
+ *
+ *   const RDF_FILES = ["./data/myprediction_run.rdf"];
+ *   const RDF_FILES = ["./data/traces_part1.rdf", "./data/traces_part2.rdf"];
+ *
+ * Multiple files are merged into one run (same behavior as the CRMMS ESP
+ * Compare app: duplicate slot/trace/timestep values must agree).
+ *
+ * When opened from your local disk (file://), browsers block automatic file
+ * reading — the page then shows a drag-and-drop zone instead. Drop one or
+ * more .rdf files there and the identical pipeline runs .
+ * ========================================================================= */
+const RDF_FILES = [
+  "./data/res.rdf",
+  "./data/flags.rdf",
+  "./data/streamflow.rdf",
+];
+
+/* Optional: page title shown in the header. */
+const PAGE_TITLE = "CRMMS ESP Visualization and Comparison Tool";
+
+/* Optional: link to the user guide shown in the header. Point it at the
+ * rendered markdown on GitHub (or any URL). Empty string hides the link. */
+const DOCS_URL = "https://github.com/ramakrb/CRMMS-ESP-Workbench/blob/main/docs/viewer-guide.md";
+
+/* =========================================================================
+ * Reservoir card pages — EDIT THIS to add/remove reservoirs or slots, or to
+ * add whole new pages. Each entry becomes one button:
+ *
+ *   id          unique key (also stores the page's per-slot settings)
+ *   name        button + page title
+ *   kind        "data"   → slot tables,   button in the Tables bar
+ *               "charts" → slot charts,   button in the Plots bar
+ *   reservoirs  reservoir names as shown on the cards. The slot lookup also
+ *               tries the name without spaces ("Flaming Gorge" →
+ *               "FlamingGorge.Pool Elevation"), so use the readable name.
+ *   slots       slot suffixes to offer on the cards, in display order.
+ *
+ * A reservoir only appears if the loaded RDF files contain at least one of
+ * the listed slots. Remove entries (or set RESERVOIR_PAGES = [] ) to hide
+ * the feature entirely.
+ * ========================================================================= */
+const RESERVOIR_PAGES = [
+  {
+    id: "reservoir-data",
+    name: "Reservoir Data",
+    kind: "data",
+    reservoirs: [
+      "Powell", "Mead", "Fontenelle", "Flaming Gorge", "BlueMesa", "MorrowPoint",
+      "Crystal", "Navajo", "TaylorPark", "Vallecito", "Mohave", "Havasu",
+    ],
+    slots: ["Pool Elevation", "Inflow", "Outflow", "Energy", "Storage", "Spill"],
+  },
+  {
+    id: "reservoir-charts",
+    name: "Reservoir Charts",
+    kind: "charts",
+    reservoirs: [
+      "Powell", "Mead", "Fontenelle", "Flaming Gorge", "BlueMesa", "MorrowPoint",
+      "Crystal", "Navajo", "TaylorPark", "Vallecito", "Mohave", "Havasu",
+    ],
+    slots: ["Pool Elevation", "Inflow", "Outflow", "Energy", "Storage", "Spill"],
+  },
+];
+
+/* Optional: which preset to show first (id from explorer_presets.json).
+ * Empty string = the first preset below. */
+const DEFAULT_PRESET = "";
+
+/* =========================================================================
+ * Preset plot definitions — verbatim plot_presets from explorer_presets.json
+ * (CRMMS ESP Compare & Report Builder). Edit/extend to add your own.
+ * ========================================================================= */
+const PRESETS = /* PRESETS:START */[
+  {
+    "id": "powell-mead-elevations",
+    "name": "Powell + Mead Elevations",
+    "description": "",
+    "layout": {
+      "columns": "2",
+      "plot_height": 400
+    },
+    "plots": [
+      {
+        "slot": "Powell.Pool Elevation",
+        "plot_type": "line",
+        "plot_slots": [],
+        "stacked_sort_slot": "",
+        "stacked_legend_position": "bottom",
+        "y_slot": "",
+        "scatter_transform": "raw",
+        "scatter_x_transform": "raw",
+        "scatter_y_transform": "raw",
+        "scatter_year": "",
+        "scatter_basis": "calendar",
+        "scatter_x_basis": "calendar",
+        "scatter_y_basis": "calendar",
+        "transform": "raw",
+        "annual_year": "",
+        "bar_sort": "none",
+        "reference_lines": [],
+        "title": "Lake Powell Elevation",
+        "subtitle": "Monthly ensemble pool elevation",
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "line_width": 1,
+        "show_grid": true,
+        "y_axis_mode": "auto",
+        "y_min": "",
+        "y_max": "",
+        "percentile_band": false,
+        "percentile_low": 10,
+        "percentile_high": 90,
+        "unit_factor": 1,
+        "unit_offset": 0,
+        "display_unit": "ft",
+        "x_range_mode": "full",
+        "x_range_start": "",
+        "x_range_end": ""
+      },
+      {
+        "slot": "Mead.Pool Elevation",
+        "plot_type": "line",
+        "plot_slots": [],
+        "stacked_sort_slot": "",
+        "stacked_legend_position": "bottom",
+        "y_slot": "",
+        "scatter_transform": "raw",
+        "scatter_x_transform": "raw",
+        "scatter_y_transform": "raw",
+        "scatter_year": "",
+        "scatter_basis": "calendar",
+        "scatter_x_basis": "calendar",
+        "scatter_y_basis": "calendar",
+        "transform": "raw",
+        "annual_year": "",
+        "bar_sort": "none",
+        "reference_lines": [],
+        "title": "Lake Mead Elevation",
+        "subtitle": "Monthly ensemble pool elevation",
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "line_width": 1,
+        "show_grid": true,
+        "y_axis_mode": "auto",
+        "y_min": "",
+        "y_max": "",
+        "percentile_band": false,
+        "percentile_low": 10,
+        "percentile_high": 90,
+        "unit_factor": 1,
+        "unit_offset": 0,
+        "display_unit": "ft",
+        "x_range_mode": "full",
+        "x_range_start": "",
+        "x_range_end": ""
+      }
+    ]
+  },
+  {
+    "id": "powell-inflow-pe",
+    "name": "Powell Inflow PE",
+    "description": "",
+    "layout": {
+      "columns": "2",
+      "plot_height": 400
+    },
+    "plots": [
+      {
+        "slot": "PowellInflow.Unregulated",
+        "plot_type": "scatter",
+        "plot_slots": [],
+        "stacked_sort_slot": "",
+        "stacked_legend_position": "bottom",
+        "y_slot": "Powell.Pool Elevation",
+        "scatter_transform": "raw",
+        "scatter_x_transform": "water_year_sum",
+        "scatter_y_transform": "raw",
+        "scatter_year": "2027",
+        "scatter_basis": "calendar",
+        "scatter_x_basis": "calendar",
+        "scatter_y_basis": "water",
+        "transform": "water_year_sum",
+        "annual_year": "",
+        "bar_sort": "none",
+        "reference_lines": [
+          {
+            "value": 3510,
+            "label": "Protection Elevation",
+            "color": "#c0392b",
+            "dash": "dash",
+            "width": 1.25
+          },
+          {
+            "value": 3490,
+            "label": "Minimum Power Pool",
+            "color": "#c0392b",
+            "dash": "dash",
+            "width": 1.25
+          }
+        ],
+        "title": "",
+        "subtitle": "",
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "line_width": 1,
+        "show_grid": true,
+        "y_axis_mode": "auto",
+        "y_min": "",
+        "y_max": "",
+        "percentile_band": false,
+        "percentile_low": 10,
+        "percentile_high": 90,
+        "unit_factor": 1,
+        "unit_offset": 0,
+        "display_unit": "",
+        "x_range_mode": "full",
+        "x_range_start": "",
+        "x_range_end": ""
+      },
+      {
+        "slot": "PowellInflow.Unregulated",
+        "plot_type": "scatter",
+        "plot_slots": [],
+        "stacked_sort_slot": "",
+        "stacked_legend_position": "bottom",
+        "y_slot": "Mead.Pool Elevation",
+        "scatter_transform": "raw",
+        "scatter_x_transform": "water_year_sum",
+        "scatter_y_transform": "raw",
+        "scatter_year": "2027",
+        "scatter_basis": "calendar",
+        "scatter_x_basis": "calendar",
+        "scatter_y_basis": "calendar",
+        "transform": "water_year_sum",
+        "annual_year": "",
+        "bar_sort": "none",
+        "reference_lines": [
+          {
+            "value": 1010,
+            "label": "Consultation Trigger",
+            "color": "#c0392b",
+            "dash": "dash",
+            "width": 1.25
+          }
+        ],
+        "title": "",
+        "subtitle": "",
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "line_width": 1,
+        "show_grid": true,
+        "y_axis_mode": "auto",
+        "y_min": "",
+        "y_max": "",
+        "percentile_band": false,
+        "percentile_low": 10,
+        "percentile_high": 90,
+        "unit_factor": 1,
+        "unit_offset": 0,
+        "display_unit": "",
+        "x_range_mode": "months24",
+        "x_range_start": "",
+        "x_range_end": ""
+      },
+      {
+        "slot": "PowellInflow.Unregulated",
+        "plot_type": "scatter",
+        "plot_slots": [],
+        "stacked_sort_slot": "",
+        "stacked_legend_position": "bottom",
+        "y_slot": "Powell.Outflow",
+        "scatter_transform": "raw",
+        "scatter_x_transform": "water_year_sum",
+        "scatter_y_transform": "water_year_sum",
+        "scatter_year": "2027",
+        "scatter_basis": "calendar",
+        "scatter_x_basis": "calendar",
+        "scatter_y_basis": "calendar",
+        "transform": "water_year_sum",
+        "annual_year": "",
+        "bar_sort": "none",
+        "reference_lines": [],
+        "title": "",
+        "subtitle": "",
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "line_width": 1,
+        "show_grid": true,
+        "y_axis_mode": "auto",
+        "y_min": "",
+        "y_max": "",
+        "percentile_band": false,
+        "percentile_low": 10,
+        "percentile_high": 90,
+        "unit_factor": 1,
+        "unit_offset": 0,
+        "display_unit": "",
+        "x_range_mode": "months24",
+        "x_range_start": "",
+        "x_range_end": ""
+      }
+    ]
+  },
+  {
+    "id": "lc-evap",
+    "name": "LC Evap",
+    "description": "",
+    "layout": {
+      "columns": "2",
+      "plot_height": 400
+    },
+    "plots": [
+      {
+        "slot": "Mead.Evaporation",
+        "plot_type": "stacked_bar",
+        "plot_slots": [
+          "Mead.Evaporation",
+          "Mohave.Evaporation",
+          "Havasu.Evaporation"
+        ],
+        "stacked_sort_slot": "Mead.Evaporation",
+        "stacked_legend_position": "bottom",
+        "y_slot": "",
+        "scatter_transform": "raw",
+        "scatter_x_transform": "raw",
+        "scatter_y_transform": "raw",
+        "scatter_year": "",
+        "scatter_basis": "calendar",
+        "scatter_x_basis": "calendar",
+        "scatter_y_basis": "calendar",
+        "transform": "calendar_year_sum",
+        "annual_year": "2024",
+        "bar_sort": "none",
+        "reference_lines": [],
+        "title": "Lower Basin Reservoir Evaporation",
+        "subtitle": "",
+        "x_axis_title": "",
+        "y_axis_title": "",
+        "line_width": 1,
+        "show_grid": true,
+        "y_axis_mode": "auto",
+        "y_min": "",
+        "y_max": "",
+        "percentile_band": false,
+        "percentile_low": 10,
+        "percentile_high": 90,
+        "unit_factor": 1,
+        "unit_offset": 0,
+        "display_unit": "",
+        "x_range_mode": "full",
+        "x_range_start": "",
+        "x_range_end": ""
+      }
+    ]
+  }
+]/* PRESETS:END */;
+if (window.__EXTRA_PRESETS__) PRESETS.push(...window.__EXTRA_PRESETS__);
+
+const TABLE_PRESETS = /* TABLE_PRESETS:START */[
+  {
+    "id": "operating-conditions",
+    "name": "Operating Conditions",
+    "type": "probability_matrix",
+    "description": "Operating tier probability matrix across run years (% of active ensemble traces meeting each tier/condition).",
+    "notes": [
+      "Percentages reflect the percent of active ensemble traces meeting each tier/condition."
+    ],
+    "rows": [
+      {
+        "type": "header",
+        "label": "Equalization Tier (Powell >= Equalization [EQ] Elevation)",
+        "color": "#fff2cc"
+      },
+      {
+        "type": "slot",
+        "label": "Equalization Tier",
+        "slot": "Powell.EqualizationTier",
+        "indent": 0
+      },
+      {
+        "type": "slot",
+        "label": "Annual release > 8.23 maf",
+        "slot": "Powell.EqReleaseGt823Flag",
+        "indent": 1
+      },
+      {
+        "type": "header",
+        "label": "Upper Elevation Balancing Tier (Powell >= 3,575 ft and < EQ)",
+        "color": "#f2f2f2"
+      },
+      {
+        "type": "slot",
+        "label": "Upper Elevation Balancing Tier",
+        "slot": "Powell.UpperElevBalancing",
+        "indent": 0
+      },
+      {
+        "type": "formula",
+        "label": "Annual release = 8.23 maf (No balancing)",
+        "formula": "[Powell.UpperElevBalancing] - [Powell.BalancingRelease823Flag]",
+        "indent": 1
+      }
+    ]
+  },
+  {
+    "id": "slot-analysis",
+    "name": "Slot Analysis",
+    "description": "Analyze any slot: monthly values or per-year aggregation (WY/CY). Elevations, storage, area, cap fraction and peak flow aggregate as end-of-period; flow/volume slots can be summed. Filter or highlight values directly on the table.",
+    "tables": [
+      {
+        "slot": "Powell.Pool Elevation",
+        "rows": "monthly",
+        "stat": "end",
+        "wyTotals": false,
+        "cyTotals": false,
+        "title": "",
+        "decimals": 2,
+        "pageFilter": {
+          "op": "<",
+          "value": "",
+          "value2": "",
+          "mode": "filter"
+        },
+        "filters": {
+          "traces": "visible",
+          "yearFrom": "",
+          "yearTo": "",
+          "months": [],
+          "conditions": [],
+          "logic": "all"
+        }
+      }
+    ]
+  }
+]/* TABLE_PRESETS:END */;
+if (window.__EXTRA_TABLE_PRESETS__) TABLE_PRESETS.push(...window.__EXTRA_TABLE_PRESETS__);
+
+/* ===================== end of configuration ============================= */
+
+if (PAGE_TITLE) {
+  document.title = PAGE_TITLE;
+  document.getElementById("pageTitle").textContent = PAGE_TITLE;
+}
+if (DOCS_URL) {
+  document.getElementById("docsLink").href = DOCS_URL;
+} else {
+  document.getElementById("docsLink").style.display = "none";
+}
+</script>
+<script src="parquet-reader.js"></script>
+<script src="dashboard.js"></script>
+<script src="parser.js"></script>
+<script src="plots.js"></script>
+<script src="tables.js"></script>
+<script src="reservoir.js"></script>
+<script src="toolbar.js"></script>
+<script src="data-tables.js"></script>
+<script src="report.js"></script>
+<script src="compare.js"></script>
+<script src="ms24-config.js"></script>
+<script src="ms24-data.js"></script>
+<script src="ms24-overlay.js"></script>
+<script src="bootstrap.js"></script>
+</body>
+</html>

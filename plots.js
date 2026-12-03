@@ -1191,6 +1191,7 @@ function drawPlot(cardEl, item, preset) {
     const built = buildLineTraces(item, slotData, unit);
     traces = built.traces;
     layout = baseLayout(item, { unit: unit, traceCount: built.traceCount, dateAxis: built.dateAxis, plotTraces: traces });
+    if (typeof ms24Overlay !== "undefined") ms24Overlay.decorate(cardEl, item, preset, traces, layout, unit);   // 24MS overlay (ms24-overlay.js)
   } else if (item.plot_type === "scatter") {
     const xData = model.slots.get(item.slot);
     const yData = model.slots.get(item.y_slot);
