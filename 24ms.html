@@ -110,6 +110,7 @@
         <div class="tagline">Projected end-of-month pool elevations (and other slots) from the monthly 24-Month Study scenarios, with recent observed history</div>
       </div>
       <div class="header-right">
+        <button type="button" id="msEvoBtn" class="top-hist-btn" style="display:none;" title="How the Most Probable projection changed from study to study through a year">Year Evolution</button>
         <button type="button" id="msBackBtn" class="top-hist-btn" style="display:none;" title="Back to the list of 24-Month Study runs">&larr; 24MS Runs</button>
         <a class="top-hist-btn" href="index.html" title="Back to the main menu">Main Menu</a>
       </div>
@@ -163,6 +164,16 @@
     <main id="msGrid" class="ms-grid cols-2" style="margin-top: 16px;"></main>
   </div>
 
+  <!-- Year Evolution: Most Probable projection of every study in a calendar / water year (ms24-evolution.js) -->
+  <div id="msEvoView" style="display:none;">
+    <section class="hist-card" style="margin-top: 14px;">
+      <h2>Year Evolution</h2>
+      <div class="hist-sub">How the Most Probable projection changed from study to study. Each line is one monthly study of the chosen year, drawn for its full 24 months (36-month window).</div>
+      <div id="evoPanel"></div>
+    </section>
+    <main id="msEvoGrid" class="ms-grid cols-1" style="margin-top: 16px;"></main>
+  </div>
+
   <footer>CRMMS 24-Month Study viewer &middot; values are end-of-month; observed history and scenario runs come from the Hydrologic Database</footer>
 </div>
 
@@ -172,5 +183,6 @@
 <script src="ms24-plots.js"></script>
 <script src="ms24-dashboard.js"></script>
 <script src="ms24-landing.js"></script>
+<script src="ms24-evolution.js"></script>
 </body>
 </html>

@@ -1183,7 +1183,7 @@ function drawPlot(cardEl, item, preset) {
   const plotDiv = cardEl.querySelector(".plot-area");
   // Plotly clears inline styles on react(), so the height must be re-asserted
   // before every draw or re-rendered plots collapse to zero height.
-  plotDiv.style.height = preset._plotHeight + "px";
+  plotDiv.style.height = (cardEl._fixedHeight || preset._plotHeight) + "px";   // pop-up (plot-expand.js) sets _fixedHeight
   let traces, layout;
   if (item.plot_type === "line") {
     const slotData = model.slots.get(item.slot);
@@ -1233,7 +1233,7 @@ function drawPlot(cardEl, item, preset) {
     plotDiv.innerHTML = '<div class="plot-slot-warning">Plot type "' + escapeHtml(item.plot_type) + '" is not supported by this viewer.</div>';
     return;
   }
-  Plotly.react(plotDiv, traces, layout, PLOTLY_CONFIG);
+  Plotly.react(plotDiv, traces, layout, (typeof plotExpand !== "undefined" && !cardEl._isExpanded) ? plotExpand.config() : PLOTLY_CONFIG);   // adds the Expand icon
   attachPlotClick(plotDiv);
   showPlotNote(cardEl, plotNoteFor(item, traces));
   if (item.plot_type === "scatter") {
