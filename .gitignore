@@ -1,0 +1,28 @@
+# 24MS parquet lives on the GitHub Release, not in git
+data/model_runs.parquet
+data/model_runs.new.parquet
+*.parquet.bak
+model_runs_prev_*.parquet
+
+# NOTE: data/runs/*.parquet (ESP monthly files) are NOT ignored; the ESP viewer needs them
+
+# Generated at run time / local working files
+hdb_cache/
+hdb_cache_*/
+parquet_backups/
+download_report.csv
+data/model_runs*.parquet
+MONTHLY_UPDATE_LOCAL.md
+GITHUB_SETUP.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

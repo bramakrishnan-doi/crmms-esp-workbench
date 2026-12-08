@@ -297,8 +297,8 @@ async function msDrawCard(id) {
   const plot = el.querySelector(".ms-plot"), notes = el.querySelector(".ms-notes");
   if (!plot.dataset.drawn) plot.innerHTML = '<div class="plot-slot-warning">Loading ' + msEsc(slot.name) + "\u2026</div>";
   let data;
-  try { data = await ms24LoadSlot(id); }
-  catch (err) { plot.innerHTML = '<div class="plot-slot-warning">Could not read ' + msEsc(slot.file) + ": " + msEsc(err.message) + "</div>"; return; }
+  try { data = await ms24LoadSlotForStudy(id, MS.study); }
+  catch (err) { plot.innerHTML = '<div class="plot-slot-warning">Could not read ' + msEsc(slot.name) + ": " + msEsc(err.message) + "</div>"; return; }
   if (token !== MS.token || !msCardEl(id)) return;           // page state changed while loading
   const study = MS.cat._study.get(MS.study);
   const view = ms24BuildStudyView(data, study, MS.hist);

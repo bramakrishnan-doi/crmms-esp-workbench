@@ -24,7 +24,10 @@ const EVO_COLORS = ["#1f9bf0", "#ff7f0e", "#2ca02c", "#d62728", "#6a3d9a", "#8c5
                     "#f781bf", "#17becf", "#8a8a00", "#08306b", "#e6ab02", "#c2185b"];
 /* how the lines are drawn: earlier studies faded and thin, latest study and Observed bold */
 const EVO_FADE = { opacity: 0.45, width: 1.5, latestWidth: 3.8, observedWidth: 3.8 };
-const EVO = { basis: "cal", year: null, rel: 6, role: "most", slots: [], height: 0, cols: 1, token: 0, last: new Map(), cards: null };
+/* The evolution files (data/24ms/evolution/YYYY.parquet) hold pool-elevation slots only, so only those can be added. */
+function evoIsPlottable(s) { return !!s && s.kind === "elevation"; }
+const EVO = { basis: "cal", year: null, rel: 6, role: "most", slots: [], height: 0, cols: 1, token: 0, last: new Map(), cards: null,
+              pickOpen: false, pickQ: "", pickScroll: 0, groupsOpen: new Set() };
 
 /* ------------------------------ pure data logic (no DOM) ------------------------------ */
 function evoYears(cat, basis) {
@@ -68,7 +71,7 @@ function evoColor(pos) {                                    // pos 0..11 = month
   return EVO_COLORS[((pos % 12) + 12) % 12];
 }
 
-/* data: one slot as returned by ms24LoadSlot.  Returns everything the figure / table / csv need. */
+/* data: one slot as returned by ms24LoadSlotForEvo.  Returns everything the figure / table / csv need. */
 function ms24EvoBuild(data, cat, opts) {
   const win = evoWindow(cat, opts.basis, opts.year);
   const role = opts.role || "most";
@@ -232,18 +235,55 @@ function evoInitState() {
   EVO.year = years.indexOf(wantYear) >= 0 ? wantYear : years[0];
   EVO.rel = parseInt(q.get("rel") || saved.rel, 10) === 7 ? 7 : 6;
   const defaults = EVO_DEFAULT_SLOTS.map(n => cat._byName.get(n)).filter(Boolean).map(s => s.id);
-  const fromSaved = (saved.slots || []).filter(id => cat._byId.has(id));
+  const fromSaved = (saved.slots || []).filter(id => cat._byId.has(id) && evoIsPlottable(cat._byId.get(id)));
   EVO.slots = (fromSaved.length ? fromSaved : defaults).slice(0, MS24_CONFIG.maxSlots);
   EVO.height = MS.height; EVO.cols = MS.cols;
+}
+
+/* "Add / Remove Slots" picker: pool-elevation slots only (the only slots that have evolution data).
+ * A reservoir with one listed slot is a plain tick row; one with several is a collapsible name. */
+function evoPickListHtml() {
+  const q = (EVO.pickQ || "").trim().toLowerCase(), chosen = new Set(EVO.slots), groups = new Map();
+  for (const s of MS.cat.slots) {
+    if (!evoIsPlottable(s)) continue;
+    if (q && !(s.group + " " + (s.display || s.label) + " " + s.name).toLowerCase().includes(q)) continue;
+    if (!groups.has(s.group)) groups.set(s.group, []);
+    groups.get(s.group).push(s);
+  }
+  let html = "";
+  for (const [g, list] of groups) {
+    if (list.length === 1) {
+      const s = list[0];
+      html += '<label class="ms-pk-item" style="padding:6px 4px;border-bottom:1px solid var(--line-soft);font-size:12px;font-weight:700;" title="' + msEsc(s.name) + '"><input type="checkbox" data-evo-slot="' + s.id + '"' +
+        (chosen.has(s.id) ? " checked" : "") + "> " + msEsc(g) + '<span class="ms-pk-cnt">' + msEsc(s.display || s.label) + "</span></label>";
+      continue;
+    }
+    const open = q ? true : EVO.groupsOpen.has(g);
+    const nsel = list.filter(s => chosen.has(s.id)).length;
+    html += '<button type="button" class="ms-pk-gh" data-evo-group="' + msEsc(g) + '"><span class="ms-pk-caret2">' + (open ? "\u25BE" : "\u25B8") + "</span>" + msEsc(g) +
+      '<span class="ms-pk-cnt">' + (nsel ? "<b>" + nsel + " selected</b> \u00b7 " : "") + list.length + " slots</span></button>";
+    if (open) {
+      html += '<div class="ms-pk-gb">' + list.map(s => '<label class="ms-pk-item" title="' + msEsc(s.name) + '"><input type="checkbox" data-evo-slot="' + s.id + '"' +
+        (chosen.has(s.id) ? " checked" : "") + "> " + msEsc(s.display || s.label) + "</label>").join("") + "</div>";
+    }
+  }
+  return html || '<div class="cmp-note">No slots match.</div>';
+}
+
+function evoPickerHtml() {
+  const n = EVO.slots.length;
+  return '<details id="evoPicker" class="ms-picker"' + (EVO.pickOpen ? " open" : "") + '><summary title="Choose which slots are plotted">' +
+    '<span class="ms-pk-ico">+</span><span class="ms-pk-txt"><b>Add / Remove Slots</b><small>' +
+    (n ? n + (n === 1 ? " slot" : " slots") + " selected \u00b7 click to change" : "No slots selected \u00b7 click to add") + '</small></span><span class="ms-pk-caret">\u25BE</span></summary>' +
+    '<div class="ms-pk-pop" style="left:0;right:auto;"><input type="search" id="evoSearch" placeholder="Search slots\u2026" aria-label="Search slots" value="' + msEsc(EVO.pickQ || "") + '">' +
+    '<div class="ms-pk-actions"><button type="button" class="cmp-btn" id="evoCollapse">Collapse all</button>' +
+    '<span class="cmp-note" id="evoPickNote"></span></div>' +
+    '<div class="ms-pk-list" id="evoPickList">' + evoPickListHtml() + "</div></div></details>";
 }
 
 function evoControlsHtml() {
   const cat = MS.cat, years = evoYears(cat, EVO.basis);
   const win = evoWindow(cat, EVO.basis, EVO.year);
-  const groups = new Map();
-  for (const s of cat.slots) { if (!groups.has(s.group)) groups.set(s.group, []); groups.get(s.group).push(s); }
-  const addOpts = '<option value="">Add a slot\u2026</option>' + [...groups].map(([g, list]) => '<optgroup label="' + msEsc(g) + '">' +
-    list.map(s => '<option value="' + s.id + '"' + (EVO.slots.indexOf(s.id) >= 0 ? " disabled" : "") + ">" + msEsc(s.display || s.label) + "</option>").join("") + "</optgroup>").join("");
   const last = win.studies.length ? ms24MonthLabelLong(win.studies[win.studies.length - 1]) : "";
   return '<div class="ms-controls-row">' +
     '<label>Year type <select id="evoBasis"><option value="cal"' + (EVO.basis === "cal" ? " selected" : "") + '>Calendar year (Jan\u2013Dec)</option><option value="wy"' + (EVO.basis === "wy" ? " selected" : "") + ">Water year (Oct\u2013Sep)</option></select></label>" +
@@ -256,7 +296,7 @@ function evoControlsHtml() {
     '<label>Plot height <input type="number" id="evoHeight" min="300" max="2800" step="20" value="' + EVO.height + '"></label></div>' +
     '<div class="cmp-note">' + win.studies.length + " stud" + (win.studies.length === 1 ? "y" : "ies") + " in this " + (EVO.basis === "wy" ? "water" : "calendar") + " year" +
     (last && win.studies.length < 12 ? " (through " + msEsc(last) + ")" : "") + " \u00b7 window " + msEsc(ms24MonthLabel(win.first)) + " to " + msEsc(ms24MonthLabel(win.end)) + " (" + EVO_WINDOW + " months).</div>" +
-    '<div class="ms-controls-row" style="margin-top:10px;"><select id="evoAdd" aria-label="Add a slot">' + addOpts + "</select>" +
+    '<div class="ms-controls-row" style="margin-top:10px;align-items:flex-start;">' + evoPickerHtml() +
     '<span class="ms-pk-chips" id="evoChips" style="margin:0;">' + EVO.slots.map(id => { const s = cat._byId.get(id);
       return '<span class="ms-pk-chip">' + msEsc(s.group + " \u00b7 " + (s.display || s.label)) + '<button type="button" data-evo-remove="' + id + '" title="Remove">&times;</button></span>'; }).join("") + "</span></div>";
 }
@@ -286,7 +326,11 @@ function evoCardEl(id) { return evoGrid().querySelector('.ms-card[data-id="' + i
 
 function evoRender() {
   if (!MS.cat) return;
+  const oldList = msEl("evoPickList");
+  if (oldList) EVO.pickScroll = oldList.scrollTop;
   msEl("evoPanel").innerHTML = evoControlsHtml();
+  const newList = msEl("evoPickList");
+  if (newList) newList.scrollTop = EVO.pickScroll || 0;
   const grid = evoGrid();
   EVO.token++;
   for (const el of grid.querySelectorAll(".ms-plot")) { try { Plotly.purge(el); } catch (e) {} }
@@ -304,8 +348,8 @@ async function evoDraw(id) {
   const plot = el.querySelector(".ms-plot"), notes = el.querySelector(".ms-notes");
   if (!plot.dataset.drawn) plot.innerHTML = '<div class="plot-slot-warning">Loading ' + msEsc(slot.name) + "\u2026</div>";
   let data;
-  try { data = await ms24LoadSlot(id); }
-  catch (err) { plot.innerHTML = '<div class="plot-slot-warning">Could not read ' + msEsc(slot.file) + ": " + msEsc(err.message) + "</div>"; return; }
+  try { data = await ms24LoadSlotForEvo(id, EVO.basis, EVO.year); }
+  catch (err) { plot.innerHTML = '<div class="plot-slot-warning">Could not read ' + msEsc(slot.name) + ": " + msEsc(err.message) + "</div>"; return; }
   if (token !== EVO.token || !evoCardEl(id)) return;
   const build = ms24EvoBuild(data, MS.cat, { basis: EVO.basis, year: EVO.year, rel: EVO.rel, role: EVO.role });
   const relWrap = msEl("evoRelWrap");
@@ -340,9 +384,13 @@ function evoOnChange(e) {
   else if (id === "evoRel") { EVO.rel = parseInt(t.value, 10) === 7 ? 7 : 6; evoSave(); evoRefresh(); }
   else if (id === "evoCols") { EVO.cols = parseInt(t.value, 10) || 1; MS.cols = EVO.cols; msSave(); evoGrid().className = "ms-grid cols-" + EVO.cols; evoRedrawAll(); }
   else if (id === "evoHeight") { EVO.height = Math.max(300, Math.min(2800, parseInt(t.value, 10) || MS24_CONFIG.plotHeight)); t.value = EVO.height; MS.height = EVO.height; msSave(); evoRedrawAll(); }
-  else if (id === "evoAdd") {
-    if (t.value && EVO.slots.indexOf(t.value) < 0 && EVO.slots.length < MS24_CONFIG.maxSlots) { EVO.slots.push(t.value); evoSave(); evoRender(); }
-    t.value = "";
+  else if (t.getAttribute && t.getAttribute("data-evo-slot")) {
+    const sid = t.getAttribute("data-evo-slot"), at = EVO.slots.indexOf(sid);
+    if (t.checked && at < 0) {
+      if (EVO.slots.length >= MS24_CONFIG.maxSlots) { t.checked = false; const note = msEl("evoPickNote"); if (note) note.textContent = "At most " + MS24_CONFIG.maxSlots + " plots at a time."; return; }
+      EVO.slots.push(sid);
+    } else if (!t.checked && at >= 0) EVO.slots.splice(at, 1);
+    evoSave(); evoRender();
   }
 }
 function evoRefresh() { try { history.replaceState(null, "", evoUrl(true)); } catch (e) {} evoRender(); }
@@ -354,6 +402,14 @@ function evoStepYear(d) {
 }
 
 function evoOnClick(e) {
+  const gh = e.target.closest && e.target.closest("[data-evo-group]");
+  if (gh) {
+    const g = gh.getAttribute("data-evo-group");
+    if (EVO.groupsOpen.has(g)) EVO.groupsOpen.delete(g); else EVO.groupsOpen.add(g);
+    msEl("evoPickList").innerHTML = evoPickListHtml();
+    return;
+  }
+  if (e.target.id === "evoCollapse") { EVO.groupsOpen.clear(); msEl("evoPickList").innerHTML = evoPickListHtml(); return; }
   const rm = e.target.closest && e.target.closest("[data-evo-remove]");
   if (rm) { EVO.slots = EVO.slots.filter(x => x !== rm.getAttribute("data-evo-remove")); evoSave(); evoRender(); return; }
   if (e.target.id === "evoPrev") { evoStepYear(-1); return; }
@@ -406,6 +462,17 @@ function evoInit() {
   const view = msEl("msEvoView");
   view.addEventListener("change", e => { if (e.target.getAttribute && e.target.getAttribute("data-f")) evoOnCardChange(e); else evoOnChange(e); });
   view.addEventListener("click", evoOnClick);
+  view.addEventListener("input", e => {
+    if (e.target.id !== "evoSearch") return;
+    EVO.pickQ = e.target.value;
+    msEl("evoPickList").innerHTML = evoPickListHtml();
+  });
+  view.addEventListener("toggle", e => { if (e.target.id === "evoPicker") EVO.pickOpen = e.target.open; }, true);
+  document.addEventListener("click", e => {
+    const box = msEl("evoPicker");
+    if (box && box.open && !msClickInside(e, box)) box.open = false;
+  });
+  document.addEventListener("keydown", e => { const box = msEl("evoPicker"); if (e.key === "Escape" && box) box.open = false; });
   view.addEventListener("toggle", evoOnToggle, true);
   msEl("msEvoBtn").addEventListener("click", () => {
     try { history.pushState(null, "", evoUrl(true)); } catch (e) {}

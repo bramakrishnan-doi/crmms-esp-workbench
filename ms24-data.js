@@ -4,7 +4,9 @@
  * ms24-data.js -- data layer for the 24-Month Study viewer (no DOM access).
  *
  *   catalog.json              slots, runs, and per study month the scenarios to plot (Max carry-forward resolved)
- *   slots/<id>.parquet        one slot: observed history + every run  (read only when the slot is shown)
+ *   history.parquet           observed history, all slots (loaded once)
+ *   months/<YYYY-MM>.parquet  every slot + scenario of one study month
+ *   evolution/<YYYY>.parquet  elevation slots, Most Probable runs of the studies run in that calendar year
  *   area_capacity.json        elevation -> storage tables (storage axis), optional
  *
  * Month keys are "YYYY-MM"; every value is the END-of-month value, so charts plot each month at its last day.
@@ -92,8 +94,6 @@ function ms24Interp(xs, ys, x) {
 }
 
 /* ------------------------------ one slot ------------------------------ */
-const ms24SlotCache = new Map();
-
 async function ms24ReadParquetRows(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error("HTTP " + res.status + " fetching " + url);
@@ -102,37 +102,6 @@ async function ms24ReadParquetRows(url) {
   let rows = [];
   await parquetRead({ file: file, rowFormat: "object", onComplete: r => { rows = r; } });
   return rows;
-}
-
-/* rows -> { hist: Map(month -> value), runs: Map(mrid -> {mrid, trace, run_month, points:[{month,value}]}) } */
-function ms24ProcessRows(rows) {
-  const hist = new Map(), runs = new Map();
-  for (const r of rows) {
-    const v = Number(r.value);
-    if (r.value == null || !Number.isFinite(v)) continue;
-    const mrid = r.mrid == null ? null : Number(r.mrid);
-    if (mrid == null) { if (r.is_historical) hist.set(r.month, v); continue; }
-    if (r.is_historical) continue;                  // optional "stitch" rows: observed values come from the history rows
-    let run = runs.get(mrid);
-    if (!run) { run = { mrid: mrid, trace: r.trace, run_month: r.run_month, points: [] }; runs.set(mrid, run); }
-    run.points.push({ month: r.month, value: v });
-  }
-  for (const run of runs.values()) {
-    const p = run.points;
-    for (let i = 1; i < p.length; i++) if (p[i].month < p[i - 1].month) { p.sort((a, b) => (a.month < b.month ? -1 : 1)); break; }
-  }
-  return { hist: hist, runs: runs };
-}
-
-function ms24LoadSlot(id) {
-  let p = ms24SlotCache.get(id);
-  if (p) return p;
-  const slot = ms24Catalog._byId.get(id);
-  if (!slot) return Promise.reject(new Error("Unknown slot id " + id));
-  p = ms24ReadParquetRows(MS24_CONFIG.dataDir + slot.file).then(ms24ProcessRows)
-    .catch(err => { ms24SlotCache.delete(id); throw err; });
-  ms24SlotCache.set(id, p);
-  return p;
 }
 
 /* ------------------------------ study view ------------------------------ */
@@ -230,4 +199,91 @@ function ms24ViewCsv(view, slotMeta, scale, unitLabel) {
     lines.push(row.join(","));
   }
   return lines.join("\r\n");
+}
+
+/* ------------------------------ monthly-file data layer ------------------------------
+ * Loaders return { hist: Map(month -> value), runs: Map(mrid -> {mrid, trace, run_month, points:[{month,value}]}) }
+ * ------------------------------------------------------------------------------------- */
+let ms24HistoryPromise = null;
+const ms24StudyCache = new Map();
+const ms24EvoCache = new Map();
+
+function ms24HistoryBySlot(rows) {
+  const by = new Map();
+  for (const r of rows) {
+    const v = Number(r.value);
+    if (r.value == null || !Number.isFinite(v)) continue;
+    let m = by.get(r.slot);
+    if (!m) { m = new Map(); by.set(r.slot, m); }
+    m.set(r.month, v);
+  }
+  return by;
+}
+
+function ms24RunsBySlot(rows) {
+  const by = new Map();
+  for (const r of rows) {
+    const v = Number(r.value);
+    if (r.value == null || !Number.isFinite(v) || r.mrid == null) continue;
+    const mrid = Number(r.mrid);
+    let runs = by.get(r.slot);
+    if (!runs) { runs = new Map(); by.set(r.slot, runs); }
+    let run = runs.get(mrid);
+    if (!run) { run = { mrid: mrid, trace: r.trace, run_month: r.run_month, points: [] }; runs.set(mrid, run); }
+    run.points.push({ month: r.month, value: v });
+  }
+  for (const runs of by.values()) for (const run of runs.values()) run.points.sort((a, b) => (a.month < b.month ? -1 : a.month > b.month ? 1 : 0));
+  return by;
+}
+
+function ms24LoadHistory() {
+  if (!ms24HistoryPromise) {
+    ms24HistoryPromise = ms24ReadParquetRows(MS24_CONFIG.dataDir + "history.parquet").then(ms24HistoryBySlot)
+      .catch(err => { ms24HistoryPromise = null; throw err; });
+  }
+  return ms24HistoryPromise;
+}
+
+function ms24LoadStudyRuns(studyMonth) {
+  let p = ms24StudyCache.get(studyMonth);
+  if (!p) {
+    p = ms24ReadParquetRows(MS24_CONFIG.dataDir + "months/" + studyMonth + ".parquet").then(ms24RunsBySlot)
+      .catch(err => { ms24StudyCache.delete(studyMonth); throw err; });
+    ms24StudyCache.set(studyMonth, p);
+  }
+  return p;
+}
+
+/* a calendar year with no evolution file (no studies yet) is simply empty */
+function ms24LoadEvoYear(year) {
+  let p = ms24EvoCache.get(year);
+  if (!p) {
+    p = ms24ReadParquetRows(MS24_CONFIG.dataDir + "evolution/" + year + ".parquet").then(ms24RunsBySlot)
+      .catch(err => { if (/HTTP 404/.test(err.message)) return new Map(); ms24EvoCache.delete(year); throw err; });
+    ms24EvoCache.set(year, p);
+  }
+  return p;
+}
+
+/* study view and overlay: observed history + the runs of ONE study month, for one slot */
+async function ms24LoadSlotForStudy(id, studyMonth) {
+  const slot = ms24Catalog._byId.get(id);
+  if (!slot) throw new Error("Unknown slot id " + id);
+  const both = await Promise.all([ms24LoadHistory(), ms24LoadStudyRuns(studyMonth)]);
+  return { hist: both[0].get(slot.name) || new Map(), runs: both[1].get(slot.name) || new Map() };
+}
+
+/* year evolution: observed history + Most Probable runs of every study in the year
+ * (calendar year Y = file Y;  water year Y = Oct-Dec of Y-1 + Jan-Sep of Y = files Y-1 and Y) */
+async function ms24LoadSlotForEvo(id, basis, year) {
+  const slot = ms24Catalog._byId.get(id);
+  if (!slot) throw new Error("Unknown slot id " + id);
+  const years = basis === "wy" ? [year - 1, year] : [year];
+  const got = await Promise.all([ms24LoadHistory()].concat(years.map(ms24LoadEvoYear)));
+  const runs = new Map();
+  for (let i = 1; i < got.length; i++) {
+    const r = got[i].get(slot.name);
+    if (r) for (const [mrid, run] of r) runs.set(mrid, run);
+  }
+  return { hist: got[0].get(slot.name) || new Map(), runs: runs };
 }

@@ -1,0 +1,124 @@
+name: Update 24MS data
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Force start run month YYYY-MM (leave blank to auto-detect new MRIDs)"
+        required: false
+        default: ""
+      until:
+        description: "Force end run month YYYY-MM (optional)"
+        required: false
+        default: ""
+      stitch:
+        description: "Add stitch rows (only if the existing file was built with them)"
+        type: boolean
+        default: false
+      rebuild_months:
+        description: "Study months to rewrite after a correction, e.g. 2025-01 2025-02 (optional)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run: show the steps only, no upload or commit"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-24ms
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  RELEASE_TAG: data-latest
+  PARQUET: data/model_runs.parquet
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install packages
+        run: pip install -r scripts/requirements.txt
+
+      - name: Download current parquet from the release
+        run: gh release download "$RELEASE_TAG" -p model_runs.parquet -D data --clobber
+
+      - name: Fingerprint before
+        id: before
+        run: echo "sha=$(sha256sum "$PARQUET" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Download new runs and merge into the parquet
+        env:
+          SINCE: ${{ inputs.since }}
+          UNTIL: ${{ inputs.until }}
+          STITCH: ${{ inputs.stitch }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=(--csv data/model-run-ids.csv --parquet "$PARQUET"
+                --downloader scripts/download_runs_to_parquet.py
+                --skip-prepare)
+          [ -n "$SINCE" ] && ARGS+=(--since "$SINCE")
+          [ -n "$UNTIL" ] && ARGS+=(--until "$UNTIL")
+          [ "$STITCH" = "true" ] && ARGS+=(--stitch)
+          [ "$DRY_RUN" = "true" ] && ARGS+=(--dry-run)
+          python scripts/update_24ms.py "${ARGS[@]}"
+
+      - name: Build site files (catalog, monthly, evolution, history)
+        if: inputs.dry_run != true
+        env:
+          REBUILD_MONTHS: ${{ inputs.rebuild_months }}
+        run: |
+          PREP=(--src "$PARQUET" --out data/24ms --no-slot-files)
+          [ -f data/slot_overrides.json ] && PREP+=(--overrides data/slot_overrides.json)
+          python scripts/prepare_24ms.py "${PREP[@]}"
+          BUILD=(--src "$PARQUET" --site-data data/24ms)
+          [ -n "$REBUILD_MONTHS" ] && BUILD+=(--rebuild-months $REBUILD_MONTHS)
+          python scripts/build_monthly_files.py "${BUILD[@]}"
+          python scripts/make_home_ms24.py --site-data data/24ms --home data/home.json
+
+      - name: Save download report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: download-report
+          path: download_report.csv
+          if-no-files-found: ignore
+
+      - name: Fingerprint after
+        id: after
+        run: echo "sha=$(sha256sum "$PARQUET" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload previous version and new parquet to the release
+        if: inputs.dry_run != true && steps.before.outputs.sha != steps.after.outputs.sha
+        run: |
+          STAMP=$(date -u +%Y%m%d_%H%M%S)
+          gh release download "$RELEASE_TAG" -p model_runs.parquet -O "model_runs_prev_${STAMP}.parquet"
+          gh release upload "$RELEASE_TAG" "model_runs_prev_${STAMP}.parquet"
+          gh release upload "$RELEASE_TAG" "$PARQUET" --clobber
+
+      - name: Commit site files
+        if: inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/24ms data/home.json
+          if git diff --cached --quiet; then
+            echo "No site changes to commit."
+          else
+            git commit -m "Update 24MS data"
+            git push
+          fi

@@ -11,7 +11,8 @@
  *   - its slot exists in data/24ms/catalog.json (same name, or listed in MS24_OVERLAY_MAP below), and
  *   - the ESP unit and the 24MS unit agree.
  * Nothing is downloaded until the user ticks the box: the catalog (~0.2 MB) loads once after a run opens,
- * and one small slot file (~0.1 MB) loads per slot the first time its overlay is switched on.
+ * history.parquet (all slots, loaded once) and months/<YYYY-MM>.parquet (the study month being drawn) load the first
+ * time an overlay is switched on; each file is cached, so further slots and plots reuse it.
  * ========================================================================= */
 
 /* ESP slot name -> 24MS slot name, for slots whose names differ. Same-name slots need no entry.
@@ -31,7 +32,7 @@ const ms24Overlay = (function () {
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* ignore */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
 
-  const loaded = new Map();        // slot id -> processed slot data
+  const loaded = new Map();        // "slot id|study month" -> { hist, runs }
   const loading = new Set();
   let catalogState = "idle";       // idle | loading | ready | failed
 
@@ -178,17 +179,18 @@ const ms24Overlay = (function () {
       const on = !!state.on[item.slot];
       if (!on) { paintStrip(strip, { on: false }); return; }
 
-      const data = loaded.get(meta.id);
+      const pick = resolveStudy();
+      const dkey = meta.id + "|" + pick.key;
+      const data = loaded.get(dkey);
       if (!data) {
         paintStrip(strip, { on: true, note: "Loading 24MS data\u2026" });
-        if (!loading.has(meta.id)) {
-          loading.add(meta.id);
-          ms24LoadSlot(meta.id).then(d => { loaded.set(meta.id, d); loading.delete(meta.id); redrawAll(); })
-            .catch(err => { loading.delete(meta.id); paintStrip(strip, { on: true, note: "Could not load 24MS data: " + (err && err.message) }); });
+        if (!loading.has(dkey)) {
+          loading.add(dkey);
+          ms24LoadSlotForStudy(meta.id, pick.key).then(d => { loaded.set(dkey, d); loading.delete(dkey); redrawAll(); })
+            .catch(err => { loading.delete(dkey); paintStrip(strip, { on: true, note: "Could not load 24MS data: " + (err && err.message) }); });
         }
         return;
       }
-      const pick = resolveStudy();
       const view = ms24BuildStudyView(data, ms24Catalog._study.get(pick.key), MS24_OVERLAY_HIST_MONTHS);
       const built = buildTraces(view, unit, item.unit_factor, item.unit_offset, meta.scale);
       for (const t of built.traces) traces.push(t);
